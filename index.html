@@ -593,7 +593,14 @@
         return age !== null ? `${c.birth_date} (만 ${age}세)` : c.birth_date;
       }
       if (c.birth_year) {
-        return age !== null ? `${c.birth_year}년생 (만 ${age}세)` : `${c.birth_year}년생`; } return '-'; }  function getSortBirthValue(c, isAsc) { if (c.birth_date) return c.birth_date; if (c.birth_year) return `${c.birth_year}-01-01`;
+        return age !== null ? `${c.birth_year}년생 (만 ${age}세)` : `${c.birth_year}년생`;
+      }
+      return '-';
+    }
+
+    function getSortBirthValue(c, isAsc) {
+      if (c.birth_date) return c.birth_date;
+      if (c.birth_year) return `${c.birth_year}-01-01`;
       return isAsc ? '9999-12-31' : '0000-01-01';
     }
 
@@ -730,7 +737,9 @@
     function makePillHtml(items, activeVal, fnName) {
       return items.map(item => `
         <button type="button" onclick="${fnName}='${item}'; renderSidebarFilters(); resetPageAndRender();"
-          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${ activeVal === item ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100' }">${item}</button>
+          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+            activeVal === item ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">${item}</button>
       `).join('');
     }
 
@@ -748,7 +757,9 @@
         const active = fSelectedBrands.has(br);
         return `
           <button type="button" onclick="toggleBrandFilter('${br}')"
-            class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${ active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }">${br}</button>
+            class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+              active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }">${br}</button>
         `;
       }).join('');
       document.getElementById('filter-visit-pills').innerHTML = makePillHtml(
@@ -861,7 +872,8 @@
 
         if (q) {
           const phoneDigits = (c.phone || '').replace(/[^0-9]/g, '');
-          const tripText = c.trips.map(t => `${t.region} ${t.brand}`).join(' '); const textHay = `${c.name} ${c.phone}${c.referrer_name || ''} ${tripText}${c.memo || ''}`.toLowerCase();
+          const tripText = c.trips.map(t => `${t.region} ${t.brand}`).join(' ');
+          const textHay = `${c.name} ${c.phone} ${c.referrer_name || ''} ${tripText} ${c.memo || ''}`.toLowerCase();
           const matchText = textHay.includes(q);
           const matchDigits = qDigits.length >= 2 && phoneDigits.includes(qDigits);
           if (!matchText && !matchDigits) return false;
@@ -903,7 +915,10 @@
       tbody.innerHTML = slice.map(c => {
         const lastTrip = c.trips[0];
         const vipBadge = c.dept_vip
-          ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[11px]">${escapeHtml(c.dept_vip)}</span>` : ''; const refLabel = c.contact_channel === '지인소개' && c.referrer_name ? `지인소개(${escapeHtml(c.referrer_name)})`
+          ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[11px]">${escapeHtml(c.dept_vip)}</span>`
+          : '';
+        const refLabel = c.contact_channel === '지인소개' && c.referrer_name
+          ? `지인소개(${escapeHtml(c.referrer_name)})`
           : (c.contact_channel || '');
 
         return `
@@ -914,7 +929,8 @@
             <td class="py-3 px-3">
               <div class="flex flex-wrap items-center gap-1">
                 ${refLabel ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]">${refLabel}</span>` : ''}
-                ${vipBadge}${c.hanatour_member ? '<span class="px-1.5 py-0.5 rounded bg-fuchsia-50 text-fuchsia-700 text-[11px] font-medium">하나회원</span>' : ''}
+                ${vipBadge}
+                ${c.hanatour_member ? '<span class="px-1.5 py-0.5 rounded bg-fuchsia-50 text-fuchsia-700 text-[11px] font-medium">하나회원</span>' : ''}
               </div>
             </td>
             <td class="py-3 px-3">
@@ -957,7 +973,8 @@
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-bold text-base text-slate-900">${escapeHtml(c.name)}</span>
-                <span class="text-xs text-slate-500">${formatBirthAndAge(c)}</span>${c.dept_vip ? `<span class="px-2 py-0.5 text-[11px] rounded bg-purple-100 text-purple-800 font-bold">${escapeHtml(c.dept_vip)}</span>` : ''}
+                <span class="text-xs text-slate-500">${formatBirthAndAge(c)}</span>
+                ${c.dept_vip ? `<span class="px-2 py-0.5 text-[11px] rounded bg-purple-100 text-purple-800 font-bold">${escapeHtml(c.dept_vip)}</span>` : ''}
               </div>
               <span class="text-xs font-semibold text-blue-600">${escapeHtml(c.phone)}</span>
             </div>
@@ -982,7 +999,7 @@
       el.innerHTML = `
         <button ${currentPage === 1 ? 'disabled' : ''} onclick="currentPage--; renderList(); window.scrollTo(0,0);"
           class="px-3 py-1.5 text-xs bg-white border rounded-xl disabled:opacity-40">이전</button>
-        <span class="text-xs font-medium text-slate-600 px-2">${currentPage} /${totalPages} 페이지</span>
+        <span class="text-xs font-medium text-slate-600 px-2">${currentPage} / ${totalPages} 페이지</span>
         <button ${currentPage === totalPages ? 'disabled' : ''} onclick="currentPage++; renderList(); window.scrollTo(0,0);"
           class="px-3 py-1.5 text-xs bg-white border rounded-xl disabled:opacity-40">다음</button>
       `;
@@ -1028,7 +1045,7 @@
       if (c.contact_channel === '지인소개' && c.referrer_name) {
         contactBox.innerHTML = `
           <span>지인소개</span>
-          <button type="button" onclick="openReferrerCustomer(${c.referrer_id \vert{}\vert{} 'null'}, '${escapeHtml(c.referrer_name)}')"
+          <button type="button" onclick="openReferrerCustomer(${c.referrer_id || 'null'}, '${escapeHtml(c.referrer_name)}')"
             class="ml-2 px-2.5 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold">
             소개하신 분: ${escapeHtml(c.referrer_name)} ↗
           </button>
@@ -1071,8 +1088,12 @@
         : '<span class="text-slate-400">-</span>';
 
       document.getElementById('d-styles').innerHTML = c.brandList.length
-        ? c.brandList.map(b => `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">${escapeHtml(b)}</span>`).join('') : '<span class="text-slate-400">-</span>';  document.getElementById('d-visit-count').textContent = `${c.visit_count || 1}회`;
-      document.getElementById('d-sms-count').textContent = `${c.sms_count \vert{}\vert{} 0}회`; document.getElementById('d-sms-date').textContent = c.last_sms_date ? `최근 발송: ${c.last_sms_date}` : '';
+        ? c.brandList.map(b => `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">${escapeHtml(b)}</span>`).join('')
+        : '<span class="text-slate-400">-</span>';
+
+      document.getElementById('d-visit-count').textContent = `${c.visit_count || 1}회`;
+      document.getElementById('d-sms-count').textContent = `${c.sms_count || 0}회`;
+      document.getElementById('d-sms-date').textContent = c.last_sms_date ? `최근 발송: ${c.last_sms_date}` : '';
 
       const tripsBody = document.getElementById('d-trips-body');
       tripsBody.innerHTML = c.trips.length
@@ -1086,7 +1107,8 @@
         : '<tr><td colspan="3" class="py-4 text-center text-slate-400">등록된 이전 여행지가 없습니다.</td></tr>';
 
       document.getElementById('d-memo').textContent = c.memo || '등록된 메모가 없습니다.';
-      document.getElementById('d-call-link').href = `tel:${c.phone}`; document.getElementById('d-sms-link').href = `sms:${c.phone}`;
+      document.getElementById('d-call-link').href = `tel:${c.phone}`;
+      document.getElementById('d-sms-link').href = `sms:${c.phone}`;
 
       const modal = document.getElementById('detail-modal');
       modal.classList.remove('hidden');
@@ -1116,4 +1138,446 @@
       document.getElementById('form-contact-pills').innerHTML = CONTACTS.map(ct => `
         <button type="button" onclick="selectFormContact('${ct}')"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
-            formContact === ct ? 'bg-slate-900 text-white border-slate-900' : 'bg
+            formContact === ct ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 hover:bg-slate-100'
+          }">${ct}</button>
+      `).join('');
+
+      const refBox = document.getElementById('referrer-box');
+      if (formContact === '지인소개') {
+        refBox.classList.remove('hidden');
+      } else {
+        refBox.classList.add('hidden');
+      }
+
+      document.getElementById('form-vip-pills').innerHTML = VIP_OPTIONS.map(vp => `
+        <button type="button" onclick="formVip = (formVip==='${vp}' ? '' : '${vp}'); renderFormPills();"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            formVip === vp ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-slate-600 hover:bg-slate-100'
+          }">${formVip === vp ? '✓ ' : ''}${vp}</button>
+      `).join('');
+
+      document.getElementById('form-agency-pills').innerHTML = AGENCIES.map(ag => {
+        const active = formAgencies.has(ag);
+        return `
+          <button type="button" onclick="toggleSetItem(formAgencies, '${ag}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              active ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 hover:bg-slate-100'
+            }">${active ? '✓ ' : ''}${ag}</button>
+        `;
+      }).join('');
+
+      document.getElementById('form-style-pills').innerHTML = BRANDS.map(br => {
+        const active = formBrands.has(br);
+        return `
+          <button type="button" onclick="toggleSetItem(formBrands, '${br}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 hover:bg-slate-100'
+            }">${active ? '✓ ' : '+ '}${br}</button>
+        `;
+      }).join('');
+    }
+
+    function selectFormContact(ct) {
+      formContact = (formContact === ct) ? '' : ct;
+      renderFormPills();
+    }
+
+    function onReferrerSearchInput() {
+      formReferrerId = null;
+      updateReferrerBadge();
+      const q = document.getElementById('f-referrer-input').value.trim().toLowerCase();
+      const box = document.getElementById('referrer-suggestions');
+      const curId = document.getElementById('f-id').value;
+
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = customers.filter(c =>
+        String(c.id) !== String(curId) &&
+        ((c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q))
+      ).slice(0, 8);
+
+      if (matches.length === 0) {
+        box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400">일치하는 기존 고객이 없습니다. (입력한 성함 그대로 저장됩니다)</div>';
+      } else {
+        box.innerHTML = matches.map(m => `
+          <button type="button" onclick="pickReferrer(${m.id}, '${escapeHtml(m.name)}')"
+            class="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between">
+            <span class="font-bold text-slate-800">${escapeHtml(m.name)}</span>
+            <span class="text-slate-500">${escapeHtml(m.phone)}</span>
+          </button>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    function pickReferrer(id, name) {
+      formReferrerId = id;
+      document.getElementById('f-referrer-input').value = name;
+      document.getElementById('referrer-suggestions').classList.add('hidden');
+      updateReferrerBadge();
+    }
+
+    function updateReferrerBadge() {
+      const badge = document.getElementById('referrer-linked-badge');
+      if (formReferrerId) {
+        badge.textContent = '✓ 기존 회원과 연동됨';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleSetItem(setObj, val) {
+      if (setObj.has(val)) setObj.delete(val);
+      else setObj.add(val);
+      renderFormPills();
+    }
+
+    function updateFormAgePreview() {
+      const d = document.getElementById('f-birth-date').value;
+      const age = calculateAgeFromDate(d, null);
+      document.getElementById('f-age-preview').textContent = age !== null ? `만 ${age}세` : '';
+    }
+
+    function addTripEntry() {
+      const region = document.getElementById('trip-region-input').value.trim();
+      const date = document.getElementById('trip-date-input').value;
+      const brand = document.getElementById('trip-brand-input').value;
+      if (!region && !date) return alert('다녀오신 지역이나 날짜를 입력해 주세요.');
+      formTrips.unshift({ region, date, brand });
+      document.getElementById('trip-region-input').value = '';
+      document.getElementById('trip-date-input').value = '';
+      document.getElementById('trip-brand-input').value = '';
+      renderFormTrips();
+    }
+
+    function removeTripEntry(idx) {
+      formTrips.splice(idx, 1);
+      renderFormTrips();
+    }
+
+    function renderFormTrips() {
+      const box = document.getElementById('form-trips-list');
+      if (formTrips.length === 0) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400">지역·날짜·브랜드를 선택하고 [+추가]를 누르면 목록에 쌓입니다.</p>';
+        return;
+      }
+      box.innerHTML = formTrips.map((t, idx) => `
+        <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border text-xs">
+          <div>
+            <span class="font-bold text-slate-800">${escapeHtml(t.region) || '-'}</span>
+            <span class="text-slate-500 ml-2">${escapeHtml(t.date) || ''}</span>
+            ${t.brand ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${escapeHtml(t.brand)}</span>` : ''}
+          </div>
+          <button type="button" onclick="removeTripEntry(${idx})" class="text-red-500 hover:underline text-[11px]">삭제</button>
+        </div>
+      `).join('');
+    }
+
+    function openEditModal(id = null) {
+      document.getElementById('customer-form').reset();
+      document.getElementById('f-id').value = id || '';
+      document.getElementById('btn-delete').classList.toggle('hidden', !id);
+      document.getElementById('edit-modal-title').textContent = id ? '회원정보 수정' : '신규 고객 등록';
+      document.getElementById('referrer-suggestions').classList.add('hidden');
+
+      formContact = '';
+      formReferrerId = null;
+      formVip = '';
+      formAgencies.clear();
+      formBrands.clear();
+      formTrips = [];
+
+      if (id) {
+        const c = customers.find(x => x.id === id);
+        if (c) {
+          document.getElementById('f-name').value = c.name || '';
+          document.getElementById('f-birth-date').value = c.birth_date || '';
+          document.getElementById('f-phone').value = c.phone || '';
+          document.getElementById('f-referrer-input').value = c.referrer_name || '';
+          document.getElementById('f-hanatour').checked = !!c.hanatour_member;
+          document.getElementById('f-visit-count').value = c.visit_count || 1;
+          document.getElementById('f-sms-count').value = c.sms_count || 0;
+          document.getElementById('f-memo').value = c.memo || '';
+
+          formContact = c.contact_channel || '';
+          formReferrerId = c.referrer_id || null;
+          formVip = c.dept_vip || '';
+          c.agencyList.forEach(a => formAgencies.add(a));
+          c.brandList.forEach(b => formBrands.add(b));
+          formTrips = c.trips.map(t => ({ ...t }));
+        }
+      }
+
+      updateFormAgePreview();
+      updateReferrerBadge();
+      renderFormPills();
+      renderFormTrips();
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('customer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pendingRegion = document.getElementById('trip-region-input').value.trim();
+      const pendingDate = document.getElementById('trip-date-input').value;
+      const pendingBrand = document.getElementById('trip-brand-input').value;
+      if (pendingRegion || pendingDate) {
+        formTrips.unshift({ region: pendingRegion, date: pendingDate, brand: pendingBrand });
+      }
+
+      formTrips.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const latestTrip = formTrips[0] || {};
+
+      const id = document.getElementById('f-id').value;
+      const birthDateVal = document.getElementById('f-birth-date').value;
+      const refNameInput = document.getElementById('f-referrer-input').value.trim();
+
+      let linkedRefId = formReferrerId;
+      if (formContact === '지인소개' && refNameInput && !linkedRefId) {
+        const exactMatch = customers.find(x => String(x.id) !== String(id) && (x.name || '').trim() === refNameInput);
+        if (exactMatch) linkedRefId = exactMatch.id;
+      }
+
+      const payload = {
+        name: document.getElementById('f-name').value.trim(),
+        birth_date: birthDateVal || null,
+        birth_year: birthDateVal ? parseInt(birthDateVal.slice(0, 4), 10) : null,
+        phone: document.getElementById('f-phone').value.trim(),
+        contact_channel: formContact || null,
+        referrer_name: formContact === '지인소개' ? (refNameInput || null) : null,
+        referrer_id: formContact === '지인소개' ? (linkedRefId || null) : null,
+        dept_vip: formVip || '',
+        hanatour_member: document.getElementById('f-hanatour').checked,
+        used_agencies: [...formAgencies].join(', ') || null,
+        preferred_styles: [...formBrands].join(', ') || null,
+        visit_count: parseInt(document.getElementById('f-visit-count').value, 10) || 1,
+        sms_count: parseInt(document.getElementById('f-sms-count').value, 10) || 0,
+        travel_history: formTrips,
+        destinations: formTrips.map(t => t.region).filter(Boolean).join(', ') || null,
+        last_travel_date: latestTrip.date || null,
+        memo: document.getElementById('f-memo').value.trim() || null
+      };
+
+      const res = id
+        ? await db.from('customers').update(payload).eq('id', id)
+        : await db.from('customers').insert([payload]);
+
+      if (res.error) return alert('저장 오류: ' + res.error.message);
+      closeEditModal();
+      await loadCustomers();
+    });
+
+    async function deleteCustomer() {
+      const id = document.getElementById('f-id').value;
+      if (!confirm('이 고객 정보를 삭제하시겠습니까?')) return;
+      await db.from('customers').delete().eq('id', id);
+      closeEditModal();
+      await loadCustomers();
+    }
+
+    function copyFilteredContacts() {
+      if (filteredCustomers.length === 0) return alert('복사할 고객이 없습니다.');
+      const text = filteredCustomers.map(c => `${c.name}\t${c.phone}`).join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        alert(`조회된 ${filteredCustomers.length}명의 [성함 / 연락처]가 복사되었습니다.`);
+      });
+    }
+
+    function exportCSV() {
+      const headers = ['성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,우리대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,이전여행브랜드,메모'];
+      const rows = filteredCustomers.map(c => {
+        const lt = c.trips[0] || {};
+        return [
+          c.name, c.birth_date || '', c.phone, c.contact_channel || '', c.referrer_name || '',
+          c.dept_vip || '', c.hanatour_member ? 'Y' : 'N',
+          `"${c.agencyList.join(', ')}"`, `"${c.brandList.join(', ')}"`,
+          c.visit_count || 1, c.sms_count || 0,
+          `"${(lt.region || '').replace(/"/g, '""')}"`, lt.date || '', lt.brand || '',
+          `"${(c.memo || '').replace(/[\n"]/g, ' ')}"`
+        ].join(',');
+      });
+      const blob = new Blob(['\uFEFF' + headers.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `여행사고객관리_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    // 엑셀 일괄 등록
+    function openBulkModal() {
+      document.getElementById('bulk-progress-wrap').classList.add('hidden');
+      document.getElementById('bulk-modal').classList.remove('hidden');
+      document.getElementById('bulk-modal').classList.add('flex');
+    }
+
+    function closeBulkModal() {
+      document.getElementById('bulk-modal').classList.add('hidden');
+      document.getElementById('bulk-modal').classList.remove('flex');
+    }
+
+    function downloadSampleCSV() {
+      const sample = [
+        '성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,우리대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,이전여행브랜드,메모',
+        '김철수,1972-05-14,010-1234-5678,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,푸꾸옥,2026-10-15,골프,비즈니스석 선호',
+        '이영희,1983-11-02,010-9876-5432,지인소개,김철수,세이지,Y,하나투어,"세이브 노쇼핑, 프리미엄",1,0,홍콩,2026-11-20,프리미엄,가족 동반'
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '고객일괄등록_양식.csv';
+      a.click();
+    }
+
+    function parseCSVLine(line) {
+      const res = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          res.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    async function processBulkCSV() {
+      const file = document.getElementById('bulk-file').files[0];
+      if (!file) return alert('CSV 파일을 먼저 선택해 주세요.');
+
+      const btn = document.getElementById('btn-bulk-start');
+      const wrap = document.getElementById('bulk-progress-wrap');
+      const bar = document.getElementById('bulk-progress-bar');
+      const statusTxt = document.getElementById('bulk-status-text');
+      const dupMode = document.getElementById('bulk-dup-mode').value;
+
+      btn.disabled = true;
+      wrap.classList.remove('hidden');
+      statusTxt.textContent = '파일 읽는 중...';
+
+      const buf = await file.arrayBuffer();
+      let text = '';
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch {
+        text = new TextDecoder('euc-kr').decode(buf);
+      }
+
+      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) {
+        btn.disabled = false;
+        return alert('등록할 데이터가 없습니다.');
+      }
+
+      const existingMap = new Map();
+      const nameToIdMap = new Map();
+      customers.forEach(c => {
+        const norm = (c.phone || '').replace(/[^0-9]/g, '');
+        if (norm) existingMap.set(norm, c.id);
+        if (c.name) nameToIdMap.set(c.name.trim(), c.id);
+      });
+
+      const toInsert = [];
+      const toUpdate = [];
+      let skipped = 0;
+      const isYes = v => ['Y', 'y', '예', 'O', 'o', 'TRUE', 'true', '1'].includes((v || '').trim());
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        const name = cols[0];
+        const phone = cols[2];
+        if (!name || !phone) continue;
+
+        const normPhone = phone.replace(/[^0-9]/g, '');
+        const bDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[1]) ? cols[1] : null;
+        const contactCh = cols[3] || null;
+        const refName = contactCh === '지인소개' ? (cols[4] || null) : null;
+        const vipVal = VIP_OPTIONS.includes(cols[5]) ? cols[5] : '';
+        const region = cols[11] || '';
+        const tDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[12]) ? cols[12] : '';
+        const brand = cols[13] || '';
+        const trips = (region || tDate) ? [{ region, date: tDate, brand }] : [];
+
+        const rowObj = {
+          name,
+          birth_date: bDate,
+          birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null,
+          phone,
+          contact_channel: contactCh,
+          referrer_name: refName,
+          referrer_id: refName ? (nameToIdMap.get(refName.trim()) || null) : null,
+          dept_vip: vipVal,
+          hanatour_member: isYes(cols[6]),
+          used_agencies: cols[7] || null,
+          preferred_styles: cols[8] || null,
+          visit_count: parseInt(cols[9], 10) || 1,
+          sms_count: parseInt(cols[10], 10) || 0,
+          travel_history: trips,
+          destinations: region || null,
+          last_travel_date: tDate || null,
+          memo: cols[14] || null
+        };
+
+        if (existingMap.has(normPhone)) {
+          if (dupMode === 'update') toUpdate.push({ id: existingMap.get(normPhone), ...rowObj });
+          else skipped++;
+        } else {
+          toInsert.push(rowObj);
+          existingMap.set(normPhone, -1);
+        }
+      }
+
+      const chunkSize = 300;
+      let done = 0;
+      const total = toInsert.length + toUpdate.length;
+
+      for (let i = 0; i < toInsert.length; i += chunkSize) {
+        const chunk = toInsert.slice(i, i + chunkSize);
+        const { error } = await db.from('customers').insert(chunk);
+        if (error) {
+          btn.disabled = false;
+          return alert('일괄 등록 중 오류: ' + error.message);
+        }
+        done += chunk.length;
+        bar.style.width = (total ? Math.round((done / total) * 100) : 100) + '%';
+        statusTxt.textContent = `${done.toLocaleString()} / ${total.toLocaleString()}명 처리 중...`;
+      }
+
+      for (const item of toUpdate) {
+        const { id, ...fields } = item;
+        await db.from('customers').update(fields).eq('id', id);
+        done++;
+        if (done % 50 === 0 || done === total) {
+          bar.style.width = Math.round((done / total) * 100) + '%';
+          statusTxt.textContent = `${done.toLocaleString()} / ${total.toLocaleString()}명 덮어쓰기 중...`;
+        }
+      }
+
+      bar.style.width = '100%';
+      statusTxt.textContent = `완료! 신규 ${toInsert.length}명 등록, ${toUpdate.length}명 수정, ${skipped}명 중복 건너뜀`;
+      btn.disabled = false;
+      await loadCustomers();
+    }
+
+    setupClient();
+  </script>
+</body>
+</html>
