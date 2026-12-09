@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여행사 고객관리 CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- 로그인 화면 -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-lg p-6 border border-slate-100">
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">여행사 고객관리</h1>
+      <p class="text-sm text-slate-500 mb-6">등록된 관리자 계정으로 로그인하세요.</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">이메일</label>
+          <input id="login-email" type="email" required placeholder="admin@travel.com"
+            class="w-full px-3 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">비밀번호</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-3 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="login-error" class="text-sm text-red-600 hidden"></p>
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition">
+          로그인
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 메인 앱 화면 -->
+  <div id="app-screen" class="hidden max-w-6xl mx-auto p-4 md:p-6">
+    <!-- 상단 헤더 -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">고객관리 CRM</h1>
+        <p class="text-xs text-slate-500" id="user-email-display"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportCSV()" class="px-3 py-2 text-sm bg-white border rounded-xl hover:bg-slate-100">
+          엑셀 백업
+        </button>
+        <button onclick="openModal()" class="px-4 py-2 text-sm bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
+          + 고객 추가
+        </button>
+        <button onclick="logout()" class="px-3 py-2 text-sm text-slate-500 hover:text-red-600">
+          로그아웃
+        </button>
+      </div>
+    </header>
+
+    <!-- 상단 요약 카드 -->
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">전체 고객</p>
+        <p class="text-xl md:text-2xl font-bold mt-1" id="stat-total">0명</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">단골 (3회 이상)</p>
+        <p class="text-xl md:text-2xl font-bold text-amber-600 mt-1" id="stat-vip">0명</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">단독여행 선호</p>
+        <p class="text-xl md:text-2xl font-bold text-blue-600 mt-1" id="stat-private">0명</p>
+      </div>
+    </div>
+
+    <!-- 검색 및 정렬 -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm mb-4 space-y-3">
+      <div class="flex flex-col md:flex-row gap-2">
+        <input id="search-input" type="text" placeholder="이름, 연락처, 다녀온 여행지, 메모 검색..."
+          oninput="renderList()"
+          class="flex-1 px-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+        <select id="sort-select" onchange="renderList()"
+          class="px-3 py-2.5 border rounded-xl text-sm bg-white">
+          <option value="date_desc">최근 여행일순 (최신)</option>
+          <option value="date_asc">최근 여행일순 (오래된)</option>
+          <option value="visit_desc">방문 횟수 많은 순</option>
+          <option value="name_asc">이름 가나다순</option>
+        </select>
+      </div>
+      <!-- 카테고리 필터 버튼 -->
+      <div id="category-pills" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- 고객 목록 (PC 표 / 모바일 카드 자동 전환) -->
+    <div id="customer-list" class="space-y-3"></div>
+  </div>
+
+  <!-- 고객 추가/수정 모달 -->
+  <div id="customer-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h2 id="modal-title" class="text-lg font-bold">새 고객 등록</h2>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="customer-form" class="space-y-3 text-sm">
+        <input type="hidden" id="f-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">이름 *</label>
+            <input id="f-name" required class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">연락처 *</label>
+            <input id="f-phone" required placeholder="010-0000-0000" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">다녀온 여행지 (쉼표로 구분)</label>
+          <input id="f-destinations" placeholder="예: 푸꾸옥, 홍콩, 다낭" class="w-full px-3 py-2 border rounded-xl" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-medium mb-1">방문 횟수</label>
+            <input id="f-visit" type="number" min="1" value="1" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">동행 인원</label>
+            <input id="f-companions" type="number" min="1" value="2" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">카테고리</label>
+            <input id="f-category" placeholder="골프, 가족, VIP" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block font-medium mb-1">최근 여행 날짜</label>
+            <input id="f-date" type="date" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <label class="flex items-center gap-2 mt-5 cursor-pointer">
+            <input id="f-private" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+            <span class="font-medium">단독 여행 선호</span>
+          </label>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">메모</label>
+          <textarea id="f-memo" rows="3" placeholder="선호 좌석, 골프장 취향 등" class="w-full px-3 py-2 border rounded-xl"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btn-delete" onclick="deleteCustomer()" class="hidden px-4 py-2.5 bg-red-50 text-red-600 rounded-xl font-medium">삭제</button>
+          <button type="submit" class="flex-1 py-2.5 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ▼▼▼ 아래 두 줄만 본인의 Supabase 값으로 바꿔주세요 ▼▼▼
+    const SUPABASE_URL = 'sb_publishable_E4JmNOqlOaZtrlVmLCyNbQ_5hrKDCgy
+';
+    const SUPABASE_KEY = 'https://fgmutpqoduginyhupamg.supabase.co/rest/v1/';
+    // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let customers = [];
