@@ -25,14 +25,385 @@
           <input id="login-password" type="password" required placeholder="••••••••"
             class="w-full px-3 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <p id="login-error" class="text-sm text-red-600 hidden"></p>
+        <div id="login-error" class="text-sm text-red-600 bg-red-50 p-3 rounded-xl hidden"></div>
         <button type="submit" id="login-btn"
           class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition">
           로그인
         </button>
       </form>
+      <p id="system-status" class="text-xs text-center text-slate-400 mt-4">연결 상태 확인 중...</p>
     </div>
   </div>
 
   <!-- 메인 앱 화면 -->
   <div id="app-screen" class="hidden max-w-6xl mx-auto p-4 md:p-6">
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">고객관리 CRM</h1>
+        <p class="text-xs text-slate-500" id="user-email-display"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportCSV()" class="px-3 py-2 text-sm bg-white border rounded-xl hover:bg-slate-100">
+          엑셀 백업
+        </button>
+        <button onclick="openModal()" class="px-4 py-2 text-sm bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
+          + 고객 추가
+        </button>
+        <button onclick="logout()" class="px-3 py-2 text-sm text-slate-500 hover:text-red-600">
+          로그아웃
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">전체 고객</p>
+        <p class="text-xl md:text-2xl font-bold mt-1" id="stat-total">0명</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">단골 (3회 이상)</p>
+        <p class="text-xl md:text-2xl font-bold text-amber-600 mt-1" id="stat-vip">0명</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">단독여행 선호</p>
+        <p class="text-xl md:text-2xl font-bold text-blue-600 mt-1" id="stat-private">0명</p>
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm mb-4 space-y-3">
+      <div class="flex flex-col md:flex-row gap-2">
+        <input id="search-input" type="text" placeholder="이름, 연락처, 다녀온 여행지, 메모 검색..."
+          oninput="renderList()"
+          class="flex-1 px-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+        <select id="sort-select" onchange="renderList()"
+          class="px-3 py-2.5 border rounded-xl text-sm bg-white">
+          <option value="date_desc">최근 여행일순 (최신)</option>
+          <option value="date_asc">최근 여행일순 (오래된)</option>
+          <option value="visit_desc">방문 횟수 많은 순</option>
+          <option value="name_asc">이름 가나다순</option>
+        </select>
+      </div>
+      <div id="category-pills" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <div id="customer-list" class="space-y-3"></div>
+  </div>
+
+  <!-- 고객 추가/수정 모달 -->
+  <div id="customer-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h2 id="modal-title" class="text-lg font-bold">새 고객 등록</h2>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="customer-form" class="space-y-3 text-sm">
+        <input type="hidden" id="f-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">이름 *</label>
+            <input id="f-name" required class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">연락처 *</label>
+            <input id="f-phone" required placeholder="010-0000-0000" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">다녀온 여행지 (쉼표로 구분)</label>
+          <input id="f-destinations" placeholder="예: 푸꾸옥, 홍콩, 다낭" class="w-full px-3 py-2 border rounded-xl" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-medium mb-1">방문 횟수</label>
+            <input id="f-visit" type="number" min="1" value="1" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">동행 인원</label>
+            <input id="f-companions" type="number" min="1" value="2" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">카테고리</label>
+            <input id="f-category" placeholder="골프, 가족, VIP" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block font-medium mb-1">최근 여행 날짜</label>
+            <input id="f-date" type="date" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <label class="flex items-center gap-2 mt-5 cursor-pointer">
+            <input id="f-private" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+            <span class="font-medium">단독 여행 선호</span>
+          </label>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">메모</label>
+          <textarea id="f-memo" rows="3" placeholder="선호 좌석, 골프장 취향 등" class="w-full px-3 py-2 border rounded-xl"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btn-delete" onclick="deleteCustomer()" class="hidden px-4 py-2.5 bg-red-50 text-red-600 rounded-xl font-medium">삭제</button>
+          <button type="submit" class="flex-1 py-2.5 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://fgmutpqoduginyhupamg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_E4JmNOqlOaZtrlVmLCyNbQ_5hrKDCgy';
+
+    let db = null;
+    let customers = [];
+    let selectedCategory = '전체';
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('system-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-xs text-center text-red-600 font-medium mt-4'
+        : 'text-xs text-center text-emerald-600 font-medium mt-4';
+    }
+
+    function showError(msg) {
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+
+    async function setupClient() {
+      if (!window.supabase) {
+        await new Promise((resolve) => {
+          const s = document.createElement('script');
+          s.src = 'https://unpkg.com/@supabase/supabase-js@2';
+          s.onload = resolve;
+          s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+      }
+
+      if (!window.supabase) {
+        setStatus('❌ 외부 라이브러리 차단됨 (사내 보안망/인터넷 확인 필요)', true);
+        showError('Supabase 연결 파일을 불러오지 못했습니다. 스마트폰 데이터(LTE/5G)로 접속해 보세요.');
+        return;
+      }
+
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      setStatus('✅ 서버 연결 준비 완료 (v2)');
+
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (session) showApp(session.user);
+      } catch (e) {
+        showError('초기 연결 확인 오류: ' + e.message);
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+      errEl.classList.add('hidden');
+
+      if (!db) {
+        showError('아직 서버 연결이 준비되지 않았습니다. 아래 상태 문구를 확인해 주세요.');
+        return;
+      }
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      btn.disabled = true;
+      btn.textContent = '로그인 요청 중...';
+
+      try {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+          let koMsg = error.message;
+          if (error.message.includes('Invalid login credentials')) {
+            koMsg = '이메일 또는 비밀번호가 일치하지 않습니다.';
+          } else if (error.message.includes('Email not confirmed')) {
+            koMsg = '이메일 인증이 안 된 계정입니다. Supabase Users에서 삭제 후 Auto Confirm 체크하고 다시 만드세요.';
+          }
+          showError('로그인 실패: ' + koMsg);
+        } else if (data && data.user) {
+          showApp(data.user);
+        }
+      } catch (err) {
+        showError('네트워크 연결 오류: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '로그인';
+      }
+    });
+
+    async function logout() {
+      if (db) await db.auth.signOut();
+      location.reload();
+    }
+
+    async function showApp(user) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('user-email-display').textContent = user.email;
+      await loadCustomers();
+    }
+
+    async function loadCustomers() {
+      const { data, error } = await db.from('customers').select('*').order('created_at', { ascending: false });
+      if (error) return alert('데이터 불러오기 오류: ' + error.message);
+      customers = data || [];
+      updateStats();
+      renderCategories();
+      renderList();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = customers.length.toLocaleString() + '명';
+      document.getElementById('stat-vip').textContent = customers.filter(c => c.visit_count >= 3).length.toLocaleString() + '명';
+      document.getElementById('stat-private').textContent = customers.filter(c => c.is_private).length.toLocaleString() + '명';
+    }
+
+    function renderCategories() {
+      const cats = ['전체', '단독여행', ...new Set(customers.map(c => c.category).filter(Boolean))];
+      document.getElementById('category-pills').innerHTML = cats.map(cat => `
+        <button onclick="selectedCategory='${cat}'; renderCategories(); renderList();"
+          class="px-3 py-1 rounded-full text-xs font-medium border transition ${
+            selectedCategory === cat ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+          }">${cat}</button>
+      `).join('');
+    }
+
+    function renderList() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+
+      let list = customers.filter(c => {
+        if (selectedCategory === '단독여행' && !c.is_private) return false;
+        if (selectedCategory !== '전체' && selectedCategory !== '단독여행' && c.category !== selectedCategory) return false;
+        const text = `${c.name} ${c.phone} ${c.destinations || ''} ${c.memo || ''} ${c.category || ''}`.toLowerCase();
+        return text.includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'date_desc') return (b.last_travel_date || '').localeCompare(a.last_travel_date || '');
+        if (sort === 'date_asc') return (a.last_travel_date || '9999').localeCompare(b.last_travel_date || '9999');
+        if (sort === 'visit_desc') return (b.visit_count || 0) - (a.visit_count || 0);
+        return a.name.localeCompare(b.name, 'ko');
+      });
+
+      const container = document.getElementById('customer-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="bg-white p-10 rounded-2xl text-center text-slate-400 text-sm">조건에 맞는 고객이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(c => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:border-blue-300 transition flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="cursor-pointer flex-1" onclick="openModal(${c.id})">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="font-bold text-base text-slate-900">${c.name}</span>
+              <span class="text-sm text-slate-500">${c.phone}</span>
+              <span class="px-2 py-0.5 text-xs rounded-full font-semibold ${c.visit_count >= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${c.visit_count}회 방문</span>
+              ${c.is_private ? '<span class="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700 font-semibold">단독여행</span>' : ''}
+              ${c.category ? `<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-50 text-emerald-700">#${c.category}</span>` : ''}
+            </div>
+            <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+              <span>✈️ 여행지: <b>${c.destinations || '-'}</b></span>
+              <span>👥 동행: ${c.companions || 1}명</span>
+              <span>📅 최근: ${c.last_travel_date || '-'}</span>
+            </div>
+            ${c.memo ? `<p class="text-xs text-slate-500 mt-1.5 bg-slate-50 p-2 rounded-lg">${c.memo}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="addVisit(${c.id}, ${c.visit_count})" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-xl font-medium">방문 +1</button>
+            <a href="tel:${c.phone}" class="px-3 py-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium">전화걸기</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addVisit(id, current) {
+      await db.from('customers').update({ visit_count: (current || 0) + 1 }).eq('id', id);
+      await loadCustomers();
+    }
+
+    function openModal(id = null) {
+      const modal = document.getElementById('customer-modal');
+      const form = document.getElementById('customer-form');
+      form.reset();
+      document.getElementById('f-id').value = id || '';
+      document.getElementById('btn-delete').classList.toggle('hidden', !id);
+      document.getElementById('modal-title').textContent = id ? '고객 정보 수정' : '새 고객 등록';
+
+      if (id) {
+        const c = customers.find(x => x.id === id);
+        if (c) {
+          document.getElementById('f-name').value = c.name;
+          document.getElementById('f-phone').value = c.phone;
+          document.getElementById('f-destinations').value = c.destinations || '';
+          document.getElementById('f-visit').value = c.visit_count || 1;
+          document.getElementById('f-companions').value = c.companions || 1;
+          document.getElementById('f-category').value = c.category || '';
+          document.getElementById('f-date').value = c.last_travel_date || '';
+          document.getElementById('f-private').checked = !!c.is_private;
+          document.getElementById('f-memo').value = c.memo || '';
+        }
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('customer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('f-id').value;
+      const payload = {
+        name: document.getElementById('f-name').value.trim(),
+        phone: document.getElementById('f-phone').value.trim(),
+        destinations: document.getElementById('f-destinations').value.trim(),
+        visit_count: parseInt(document.getElementById('f-visit').value) || 1,
+        companions: parseInt(document.getElementById('f-companions').value) || 1,
+        category: document.getElementById('f-category').value.trim(),
+        last_travel_date: document.getElementById('f-date').value || null,
+        is_private: document.getElementById('f-private').checked,
+        memo: document.getElementById('f-memo').value.trim(),
+      };
+      const res = id
+        ? await db.from('customers').update(payload).eq('id', id)
+        : await db.from('customers').insert([payload]);
+      if (res.error) return alert('저장 오류: ' + res.error.message);
+      closeModal();
+      await loadCustomers();
+    });
+
+    async function deleteCustomer() {
+      const id = document.getElementById('f-id').value;
+      if (!confirm('이 고객 정보를 삭제하시겠습니까?')) return;
+      await db.from('customers').delete().eq('id', id);
+      closeModal();
+      await loadCustomers();
+    }
+
+    function exportCSV() {
+      const headers = ['이름,연락처,다녀온여행지,방문횟수,동행인원,단독여행,카테고리,최근여행일,메모'];
+      const rows = customers.map(c => [
+        c.name, c.phone, c.destinations || '', c.visit_count, c.companions,
+        c.is_private ? 'Y' : 'N', c.category || '', c.last_travel_date || '', (c.memo || '').replace(/[\n,]/g, ' ')
+      ].join(','));
+      const blob = new Blob(['\uFEFF' + headers.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `고객목록_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    setupClient();
+  </script>
+</body>
+</html>
