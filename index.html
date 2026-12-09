@@ -74,8 +74,8 @@
         <p class="text-xl font-bold text-amber-600 mt-0.5" id="stat-repeat">0명</p>
       </div>
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">지인소개 방문 고객</p>
-        <p class="text-xl font-bold text-blue-600 mt-0.5" id="stat-referral">0명</p>
+        <p class="text-xs text-slate-500">닷컴손님</p>
+        <p class="text-xl font-bold text-teal-700 mt-0.5" id="stat-dotcom">0명</p>
       </div>
     </div>
 
@@ -117,10 +117,18 @@
             <div id="filter-vip-checks" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- 3. 선호 여행사 -->
-          <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
-            <label class="block font-bold text-slate-700 mb-2">선호 여행사</label>
-            <div id="filter-agency-checks" class="flex flex-wrap gap-1.5"></div>
+          <!-- 3. 선호 여행사 + 닷컴손님 구분 -->
+          <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">선호 여행사</label>
+              <div id="filter-agency-checks" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="pt-1.5 border-t border-slate-200/70">
+              <label class="inline-flex items-center gap-2 font-bold text-teal-800 cursor-pointer">
+                <input id="filter-dotcom" type="checkbox" onchange="onFilterChanged()" class="w-4 h-4 rounded text-teal-600" />
+                <span>닷컴손님만 보기</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -195,7 +203,7 @@
         <div id="mobile-sort-bar" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- 데스크탑 전용 클릭 정렬 표 (맨 왼쪽 체크박스 열 포함) -->
+      <!-- 데스크탑 전용 클릭 정렬 표 -->
       <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -245,7 +253,7 @@
     </main>
   </div>
 
-  <!-- 1. 회원정보 상세 보기 모달 (등록한 전체 정보 표시) -->
+  <!-- 1. 회원정보 상세 보기 모달 -->
   <div id="detail-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 md:p-4 z-50">
     <div class="bg-white w-full max-w-2xl rounded-2xl p-5 md:p-6 max-h-[92vh] overflow-y-auto shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -258,7 +266,10 @@
         <div class="p-3.5 bg-slate-50/70 grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <span class="text-slate-400 block mb-0.5">성함</span>
-            <span id="d-name" class="text-base font-bold text-slate-900"></span>
+            <div class="flex items-center gap-1.5">
+              <span id="d-name" class="text-base font-bold text-slate-900"></span>
+              <span id="d-dotcom-badge"></span>
+            </div>
           </div>
           <div>
             <span class="text-slate-400 block mb-0.5">생년월일 (나이)</span>
@@ -288,10 +299,15 @@
           <span id="d-vip" class="font-semibold"></span>
         </div>
 
-        <!-- 4. 하나투어 회원가입여부 -->
+        <!-- 4. 하나투어 회원가입여부 & 닷컴손님 -->
         <div class="p-3.5 flex items-center justify-between">
           <span class="font-bold text-slate-600">하나투어 회원가입여부</span>
           <span id="d-hanatour" class="font-semibold"></span>
+        </div>
+
+        <div class="p-3.5 flex items-center justify-between">
+          <span class="font-bold text-slate-600">닷컴손님 여부</span>
+          <span id="d-dotcom" class="font-semibold"></span>
         </div>
 
         <!-- 5. 선호 여행사 -->
@@ -429,15 +445,19 @@
 
         <!-- 3. 백화점 VIP -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">백화점 VIP <span class="font-normal text-slate-400">(체크 안 하면 없음)</span></label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">백화점 VIP</label>
           <div id="form-vip-pills" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- 4. 하나투어 회원가입여부 -->
-        <div>
+        <!-- 4. 하나투어 회원가입여부 & 닷컴손님 체크박스 -->
+        <div class="flex flex-wrap gap-3">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer">
             <input id="f-hanatour" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
             <span>하나투어 회원가입여부</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-teal-800 bg-teal-50/70 px-3.5 py-2.5 rounded-xl border border-teal-200 cursor-pointer">
+            <input id="f-dotcom" type="checkbox" class="w-4 h-4 rounded text-teal-600" />
+            <span>닷컴손님</span>
           </label>
         </div>
 
@@ -481,6 +501,8 @@
               <option value="스탠다드">스탠다드</option>
               <option value="프리미엄">프리미엄</option>
               <option value="우리끼리">우리끼리</option>
+              <option value="허니문">허니문</option>
+              <option value="크루즈">크루즈</option>
               <option value="골프">골프</option>
               <option value="인센티브">인센티브</option>
             </select>
@@ -561,7 +583,7 @@
     const VIP_OPTIONS = ['그린', '세이지', '자스민', '자스민블루', '자스민블랙'];
     const VIP_RANK = { '그린': 1, '세이지': 2, '자스민': 3, '자스민블루': 4, '자스민블랙': 5 };
     const AGENCIES = ['하나투어', '한진관광', '롯데관광', '그외'];
-    const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '골프', '인센티브'];
+    const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '허니문', '크루즈', '골프', '인센티브'];
     const SORT_COLUMNS = [
       { key: 'name', label: '성함' },
       { key: 'birth', label: '생년월일(나이)' },
@@ -846,6 +868,7 @@
           visit_count: c.visit_count || 1,
           sms_count: c.sms_count || 0,
           dept_vip: c.dept_vip || '',
+          is_dotcom: !!c.is_dotcom,
           agencyList,
           brandList,
           trips
@@ -866,7 +889,7 @@
       document.getElementById('stat-total').textContent = customers.length.toLocaleString() + '명';
       document.getElementById('stat-vip').textContent = customers.filter(c => VIP_OPTIONS.includes(c.dept_vip)).length.toLocaleString() + '명';
       document.getElementById('stat-repeat').textContent = customers.filter(c => c.visit_count >= 2).length.toLocaleString() + '명';
-      document.getElementById('stat-referral').textContent = customers.filter(c => c.contact_channel === '지인소개').length.toLocaleString() + '명';
+      document.getElementById('stat-dotcom').textContent = customers.filter(c => c.is_dotcom).length.toLocaleString() + '명';
     }
 
     function toggleDetailFilters() {
@@ -974,8 +997,14 @@
       resetPageAndRender();
     }
 
+    function onFilterChanged() {
+      updateActiveFilterBadge();
+      resetPageAndRender();
+    }
+
     function updateActiveFilterBadge() {
-      const count = fContacts.size + fVips.size + fAgencies.size + fSelectedBrands.size + fSms.size;
+      const onlyDotcom = document.getElementById('filter-dotcom').checked ? 1 : 0;
+      const count = fContacts.size + fVips.size + fAgencies.size + fSelectedBrands.size + fSms.size + onlyDotcom;
       const badge = document.getElementById('active-filter-badge');
       const resetBtn = document.getElementById('reset-all-btn');
       const hasSearch = document.getElementById('search-input').value.trim().length > 0;
@@ -1001,6 +1030,7 @@
       fAgencies.clear();
       fSelectedBrands.clear();
       fSms.clear();
+      document.getElementById('filter-dotcom').checked = false;
       selectedIds.clear();
       renderDetailedFilters();
       resetPageAndRender();
@@ -1074,7 +1104,6 @@
       return filteredCustomers.slice(start, start + pageSize);
     }
 
-    // 체크박스 선택 관련 함수들
     function toggleRowSelect(id, isChecked) {
       const numId = Number(id);
       if (isChecked) selectedIds.add(numId);
@@ -1178,6 +1207,7 @@
     function renderList() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const qDigits = q.replace(/[^0-9]/g, '');
+      const onlyDotcom = document.getElementById('filter-dotcom').checked;
       const pageSize = parseInt(document.getElementById('page-size').value, 10) || 50;
 
       filteredCustomers = customers.filter(c => {
@@ -1188,6 +1218,8 @@
           const phoneDigitMatch = qDigits.length >= 1 && phoneDigits.includes(qDigits);
           if (!nameMatch && !phoneTextMatch && !phoneDigitMatch) return false;
         }
+
+        if (onlyDotcom && !c.is_dotcom) return false;
 
         if (fContacts.size > 0 && !fContacts.has(c.contact_channel || '')) return false;
 
@@ -1276,6 +1308,9 @@
         const contactDisplay = c.contact_channel === '지인소개' && c.referrer_name
           ? `지인소개 (${escapeHtml(c.referrer_name)})`
           : (escapeHtml(c.contact_channel) || '-');
+        const dotcomBadge = c.is_dotcom
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px]">닷컴</span>`
+          : '';
 
         return `
           <tr onclick="openDetailModal(${c.id})" class="${isChecked ? 'bg-blue-50/80' : 'hover:bg-blue-50/50'} cursor-pointer transition group">
@@ -1288,7 +1323,7 @@
               <button type="button" onclick="event.stopPropagation(); openDetailModal(${c.id});"
                 class="font-bold text-slate-900 group-hover:text-blue-700 hover:underline text-left">
                 ${escapeHtml(c.name)}
-              </button>
+              </button>${dotcomBadge}
             </td>
             <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${formatBirthAndAge(c)}</td>
             <td class="py-3 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(c.phone)}</td>
@@ -1343,6 +1378,7 @@
                   class="font-bold text-base text-slate-900 hover:text-blue-700 underline decoration-slate-300">
                   ${escapeHtml(c.name)}
                 </button>
+                ${c.is_dotcom ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-teal-100 text-teal-800 font-bold">닷컴</span>' : ''}
                 <span class="text-xs text-slate-500">${formatBirthAndAge(c)}</span>
                 ${c.dept_vip ? `<span class="px-2 py-0.5 text-[11px] rounded bg-purple-100 text-purple-800 font-bold">${escapeHtml(c.dept_vip)}</span>` : ''}
               </div>
@@ -1407,6 +1443,9 @@
       activeDetailId = id;
 
       document.getElementById('d-name').textContent = c.name;
+      document.getElementById('d-dotcom-badge').innerHTML = c.is_dotcom
+        ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-teal-100 text-teal-800 font-bold">닷컴손님</span>'
+        : '';
       document.getElementById('d-birth').textContent = formatBirthAndAge(c);
       document.getElementById('d-phone').textContent = c.phone;
 
@@ -1450,6 +1489,10 @@
       document.getElementById('d-hanatour').innerHTML = c.hanatour_member
         ? '<span class="text-emerald-600 font-bold">가입됨 (O)</span>'
         : '<span class="text-slate-400">미가입</span>';
+
+      document.getElementById('d-dotcom').innerHTML = c.is_dotcom
+        ? '<span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">닷컴손님 (O)</span>'
+        : '<span class="text-slate-400">해당없음</span>';
 
       document.getElementById('d-agencies').innerHTML = c.agencyList.length
         ? c.agencyList.map(a => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium">${escapeHtml(a)}</span>`).join('')
@@ -1665,6 +1708,7 @@
           document.getElementById('f-phone').value = c.phone || '010-';
           document.getElementById('f-referrer-input').value = c.referrer_name || '';
           document.getElementById('f-hanatour').checked = !!c.hanatour_member;
+          document.getElementById('f-dotcom').checked = !!c.is_dotcom;
           document.getElementById('f-visit-count').value = c.visit_count || 1;
           document.getElementById('f-sms-count').value = c.sms_count || 0;
           document.getElementById('f-memo').value = c.memo || '';
@@ -1740,6 +1784,7 @@
         referrer_id: formContact === '지인소개' ? (linkedRefId || null) : null,
         dept_vip: formVip || '',
         hanatour_member: document.getElementById('f-hanatour').checked,
+        is_dotcom: document.getElementById('f-dotcom').checked,
         used_agencies: [...formAgencies].join(', ') || null,
         preferred_styles: [...formBrands].join(', ') || null,
         visit_count: parseInt(document.getElementById('f-visit-count').value, 10) || 1,
@@ -1786,7 +1831,7 @@
         ? customers.filter(c => selectedIds.has(c.id))
         : filteredCustomers;
 
-      const headers = ['성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모'];
+      const headers = ['성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님'];
       const rows = exportList.map(c => {
         const lt = c.trips[0] || {};
         return [
@@ -1795,7 +1840,8 @@
           `"${c.agencyList.join(', ')}"`, `"${c.brandList.join(', ')}"`,
           c.visit_count || 1, c.sms_count || 0,
           `"${(lt.region || '').replace(/"/g, '""')}"`, lt.date || '', lt.brand || '',
-          `"${(c.memo || '').replace(/[\n"]/g, ' ')}"`
+          `"${(c.memo || '').replace(/[\n"]/g, ' ')}"`,
+          c.is_dotcom ? 'Y' : 'N'
         ].join(',');
       });
       const blob = new Blob(['\uFEFF' + headers.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1819,9 +1865,9 @@
 
     function downloadSampleCSV() {
       const sample = [
-        '성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모',
-        '김철수,720514,010-1234-5678,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,푸꾸옥,2026-10-15,골프,비즈니스석 선호',
-        '이영희,831102,010-9876-5432,지인소개,김철수,세이지,Y,하나투어,"세이브 노쇼핑, 프리미엄",1,0,홍콩,2026-11-20,프리미엄,가족 동반'
+        '성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님',
+        '김철수,720514,010-1234-5678,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,푸꾸옥,2026-10-15,골프,비즈니스석 선호,N',
+        '이영희,831102,010-9876-5432,네이버,,세이지,Y,하나투어,"허니문, 프리미엄",1,0,발리,2026-11-20,허니문,닷컴 문의 고객,Y'
       ].join('\n');
       const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1930,7 +1976,8 @@
           travel_history: trips,
           destinations: region || null,
           last_travel_date: tDate || null,
-          memo: cols[14] || null
+          memo: cols[14] || null,
+          is_dotcom: isYes(cols[15])
         };
 
         if (existingMap.has(normPhone)) {
