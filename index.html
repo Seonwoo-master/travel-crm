@@ -79,11 +79,12 @@
       </div>
     </div>
 
-    <!-- 성함·연락처 검색 + 세부 조건 패널 -->
+    <!-- 통합 검색창 + 세부 조건 패널 -->
     <section class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 shadow-sm space-y-3">
       <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
         <div class="flex-1 relative">
-          <input id="search-input" type="text" placeholder="성함 또는 연락처 검색"
+          <input id="search-input" type="text"
+            placeholder="성함, 연락처, 팀명(예: 박혜진님팀), 직책(회장님·총무님), 팀구성(가족·모임·회사), 여행지·메모 검색"
             oninput="resetPageAndRender()"
             class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
@@ -116,7 +117,7 @@
             <div id="filter-vip-checks" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- 3. 선호 여행사 + 닷컴손님 + 문자 거절 -->
+          <!-- 3. 선호 여행사 + 닷컴손님 + 문자 거부 -->
           <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
             <div>
               <label class="block font-bold text-slate-700 mb-2">선호 여행사</label>
@@ -129,19 +130,25 @@
               </label>
               <label class="inline-flex items-center gap-2 font-bold text-rose-700 cursor-pointer">
                 <input id="filter-sms-optout" type="checkbox" onchange="onFilterChanged()" class="w-4 h-4 rounded text-rose-600" />
-                <span>문자 거절만 보기</span>
+                <span>문자 거부만 보기</span>
               </label>
             </div>
           </div>
         </div>
 
-        <!-- 4. 선호하는 여행 브랜드 -->
+        <!-- 4. 팀 구성 필터 -->
+        <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 text-xs">
+          <label class="block font-bold text-slate-700 mb-2">팀 구성</label>
+          <div id="filter-team-type-checks" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 5. 선호하는 여행 브랜드 -->
         <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 text-xs">
           <label class="block font-bold text-slate-700 mb-2">선호하는 여행 브랜드</label>
           <div id="filter-brand-checks" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- 5. 문자 발송 예약 횟수 -->
+        <!-- 6. 문자 발송 예약 횟수 -->
         <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 text-xs">
           <label class="block font-bold text-slate-700 mb-2">문자 발송 예약 횟수</label>
           <div class="flex flex-wrap items-center gap-2">
@@ -225,6 +232,9 @@
                 <th onclick="toggleColumnSort('phone')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
                   연락처 <span id="th-sort-phone" class="text-slate-400 ml-0.5">⇅</span>
                 </th>
+                <th onclick="toggleColumnSort('team')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                  팀명 · 직책 · 구성 <span id="th-sort-team" class="text-slate-400 ml-0.5">⇅</span>
+                </th>
                 <th onclick="toggleColumnSort('contact')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
                   방문경로 <span id="th-sort-contact" class="text-slate-400 ml-0.5">⇅</span>
                 </th>
@@ -283,6 +293,12 @@
           </div>
         </div>
 
+        <!-- 팀명 · 직책 · 팀구성 -->
+        <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-600">팀명 · 직책 · 팀구성</span>
+          <div id="d-team-info" class="flex flex-wrap items-center gap-1.5 justify-end"></div>
+        </div>
+
         <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
           <span class="font-bold text-slate-600">방문경로</span>
           <div id="d-contact" class="font-semibold text-slate-900 text-right"></div>
@@ -309,7 +325,7 @@
         </div>
 
         <div class="p-3.5 flex items-center justify-between">
-          <span class="font-bold text-slate-600">문자 거절 여부</span>
+          <span class="font-bold text-slate-600">문자 거부 여부</span>
           <span id="d-sms-optout" class="font-semibold"></span>
         </div>
 
@@ -419,6 +435,34 @@
           </div>
         </div>
 
+        <!-- 팀명 · 직책 · 팀구성 -->
+        <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-xl p-3 space-y-2.5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-indigo-950 mb-1">팀명 <span class="font-normal text-indigo-600">(예: 박혜진님팀)</span></label>
+              <input id="f-team-name" type="text" placeholder="예: 박혜진님팀"
+                class="w-full px-3 py-2 border border-indigo-200 rounded-xl bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-indigo-950 mb-1">직책 <span class="font-normal text-indigo-600">(예: 회장님, 총무님)</span></label>
+              <input id="f-team-role" type="text" list="team-role-presets" placeholder="회장님, 총무님 등 입력 또는 선택"
+                class="w-full px-3 py-2 border border-indigo-200 rounded-xl bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <datalist id="team-role-presets">
+                <option value="회장님"></option>
+                <option value="총무님"></option>
+                <option value="대표자"></option>
+                <option value="팀원"></option>
+                <option value="부회장님"></option>
+                <option value="고문님"></option>
+              </datalist>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-indigo-950 mb-1.5">팀 구성</label>
+            <div id="form-team-type-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
         <div class="space-y-2">
           <label class="block text-xs font-bold text-slate-700">방문경로</label>
           <div id="form-contact-pills" class="flex flex-wrap gap-1.5"></div>
@@ -442,7 +486,7 @@
           <div id="form-vip-pills" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- 하나투어 회원가입여부 / 닷컴손님 / 문자 거절 체크박스 -->
+        <!-- 하나투어 회원가입여부 / 닷컴손님 / 문자 거부 체크박스 -->
         <div class="flex flex-wrap gap-3">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer">
             <input id="f-hanatour" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
@@ -454,7 +498,7 @@
           </label>
           <label class="inline-flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50/70 px-3.5 py-2.5 rounded-xl border border-rose-200 cursor-pointer">
             <input id="f-sms-optout" type="checkbox" class="w-4 h-4 rounded text-rose-600" />
-            <span>문자 거절</span>
+            <span>문자 거부</span>
           </label>
         </div>
 
@@ -510,7 +554,7 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">메모</label>
-          <textarea id="f-memo" rows="3" placeholder="고객 특이사항, 함께 여행한 팀/동행 정보, 상담 메모 등"
+          <textarea id="f-memo" rows="3" placeholder="고객 특이사항, 상담 메모 등"
             class="w-full px-3 py-2 border rounded-xl text-xs"></textarea>
         </div>
 
@@ -576,12 +620,13 @@
     const VIP_OPTIONS = ['그린', '세이지', '자스민', '자스민블루', '자스민블랙'];
     const VIP_RANK = { '그린': 1, '세이지': 2, '자스민': 3, '자스민블루': 4, '자스민블랙': 5 };
     const AGENCIES = ['하나투어', '한진관광', '롯데관광', '그외'];
-    // 선호하는 여행 브랜드에서 '허니문' 제외
     const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '크루즈', '골프', '인센티브'];
+    const TEAM_TYPES = ['가족', '모임', '회사', '지인', '기타'];
     const SORT_COLUMNS = [
       { key: 'name', label: '성함' },
       { key: 'birth', label: '생년월일(나이)' },
       { key: 'phone', label: '연락처' },
+      { key: 'team', label: '팀명·직책·구성' },
       { key: 'contact', label: '방문경로' },
       { key: 'vip', label: '백화점VIP' },
       { key: 'visit', label: '대리점 이용 횟수' },
@@ -602,12 +647,14 @@
     let fContacts = new Set();
     let fVips = new Set();
     let fAgencies = new Set();
+    let fTeamTypes = new Set();
     let fSelectedBrands = new Set();
     let fSms = new Set();
 
     let formContact = '';
     let formReferrerId = null;
     let formVip = '';
+    let formTeamType = '';
     let formAgencies = new Set();
     let formBrands = new Set();
     let formTrips = [];
@@ -619,6 +666,22 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function normalizeTeamName(val) {
+      const s = (val || '').trim();
+      if (!s) return '';
+      if (s.endsWith('팀')) return s;
+      if (s.endsWith('님')) return s + '팀';
+      return s + '님팀';
+    }
+
+    function formatTeamSummary(c) {
+      const parts = [];
+      if (c.team_name) parts.push(c.team_name);
+      if (c.team_role) parts.push(c.team_role);
+      if (c.team_type) parts.push(`[${c.team_type}]`);
+      return parts.join(' ');
     }
 
     function parseBirth6(val) {
@@ -826,6 +889,9 @@
           dept_vip: c.dept_vip || '',
           is_dotcom: !!c.is_dotcom,
           sms_opt_out: !!c.sms_opt_out,
+          team_name: c.team_name || '',
+          team_role: c.team_role || '',
+          team_type: c.team_type || '',
           agencyList,
           brandList,
           trips
@@ -901,6 +967,9 @@
       document.getElementById('filter-agency-checks').innerHTML = AGENCIES.map(ag =>
         makeCheckboxItemHtml(ag, ag, fAgencies.has(ag), 'agency')
       ).join('');
+      document.getElementById('filter-team-type-checks').innerHTML = TEAM_TYPES.map(tt =>
+        makeCheckboxItemHtml(tt, tt, fTeamTypes.has(tt), 'teamType')
+      ).join('');
       document.getElementById('filter-brand-checks').innerHTML = BRANDS.map(br =>
         makeCheckboxItemHtml(br, br, fSelectedBrands.has(br), 'brand')
       ).join('');
@@ -917,7 +986,13 @@
         if (fSms.has(num)) fSms.delete(num);
         else fSms.add(num);
       } else {
-        const targetMap = { contact: fContacts, vip: fVips, agency: fAgencies, brand: fSelectedBrands };
+        const targetMap = {
+          contact: fContacts,
+          vip: fVips,
+          agency: fAgencies,
+          teamType: fTeamTypes,
+          brand: fSelectedBrands
+        };
         const setObj = targetMap[groupKey];
         if (!setObj) return;
         if (setObj.has(val)) setObj.delete(val);
@@ -948,7 +1023,7 @@
       const extraChecks =
         (document.getElementById('filter-dotcom').checked ? 1 : 0) +
         (document.getElementById('filter-sms-optout').checked ? 1 : 0);
-      const count = fContacts.size + fVips.size + fAgencies.size + fSelectedBrands.size + fSms.size + extraChecks;
+      const count = fContacts.size + fVips.size + fAgencies.size + fTeamTypes.size + fSelectedBrands.size + fSms.size + extraChecks;
       const badge = document.getElementById('active-filter-badge');
       const resetBtn = document.getElementById('reset-all-btn');
       const hasSearch = document.getElementById('search-input').value.trim().length > 0;
@@ -967,6 +1042,7 @@
       fContacts.clear();
       fVips.clear();
       fAgencies.clear();
+      fTeamTypes.clear();
       fSelectedBrands.clear();
       fSms.clear();
       document.getElementById('filter-dotcom').checked = false;
@@ -1118,20 +1194,44 @@
     }
 
     function renderList() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const qDigits = q.replace(/[^0-9]/g, '');
+      const qRaw = document.getElementById('search-input').value.trim().toLowerCase();
+      const qTokens = qRaw.split(/\s+/).filter(Boolean);
       const onlyDotcom = document.getElementById('filter-dotcom').checked;
       const onlySmsOptOut = document.getElementById('filter-sms-optout').checked;
       const pageSize = parseInt(document.getElementById('page-size').value, 10) || 50;
 
       filteredCustomers = customers.filter(c => {
-        if (q) {
+        if (qTokens.length > 0) {
           const phoneDigits = (c.phone || '').replace(/[^0-9]/g, '');
-          const nameMatch = (c.name || '').toLowerCase().includes(q);
-          const phoneTextMatch = (c.phone || '').toLowerCase().includes(q);
-          const phoneDigitMatch = qDigits.length >= 1 && phoneDigits.includes(qDigits);
-          if (!nameMatch && !phoneTextMatch && !phoneDigitMatch) return false;
+          const tripText = c.trips.map(t => `${t.region || ''} ${t.brand || ''} ${t.date || ''}`).join(' ');
+          const hayStack = [
+            c.name || '',
+            c.phone || '',
+            phoneDigits,
+            c.team_name || '',
+            c.team_role || '',
+            c.team_type || '',
+            c.contact_channel || '',
+            c.referrer_name || '',
+            c.dept_vip || '',
+            c.used_agencies || '',
+            c.preferred_styles || '',
+            c.destinations || '',
+            tripText,
+            c.memo || '',
+            c.is_dotcom ? '닷컴 닷컴손님' : '',
+            c.sms_opt_out ? '문자거부 문자 거부' : ''
+          ].join(' ').toLowerCase();
+
+          const allMatch = qTokens.every(tok => {
+            const tokDigits = tok.replace(/[^0-9]/g, '');
+            if (hayStack.includes(tok)) return true;
+            if (tokDigits.length >= 2 && phoneDigits.includes(tokDigits)) return true;
+            return false;
+          });
+          if (!allMatch) return false;
         }
+
         if (onlyDotcom && !c.is_dotcom) return false;
         if (onlySmsOptOut && !c.sms_opt_out) return false;
         if (fContacts.size > 0 && !fContacts.has(c.contact_channel || '')) return false;
@@ -1140,6 +1240,7 @@
           if (!fVips.has(vipVal)) return false;
         }
         if (fAgencies.size > 0 && ![...fAgencies].some(ag => c.agencyList.includes(ag))) return false;
+        if (fTeamTypes.size > 0 && !fTeamTypes.has(c.team_type || '')) return false;
         if (fSelectedBrands.size > 0) {
           for (const br of fSelectedBrands) {
             if (!c.brandList.includes(br)) return false;
@@ -1157,6 +1258,7 @@
           return compareWithEmptyLast(bA, bB, sortDir, false);
         }
         if (sortKey === 'phone') return compareWithEmptyLast((a.phone || '').replace(/[^0-9]/g, ''), (b.phone || '').replace(/[^0-9]/g, ''), sortDir, false);
+        if (sortKey === 'team') return compareWithEmptyLast(formatTeamSummary(a), formatTeamSummary(b), sortDir, false);
         if (sortKey === 'contact') return compareWithEmptyLast(a.contact_channel || '', b.contact_channel || '', sortDir, false);
         if (sortKey === 'vip') return compareWithEmptyLast(VIP_RANK[a.dept_vip] || null, VIP_RANK[b.dept_vip] || null, sortDir, true);
         if (sortKey === 'visit') return compareWithEmptyLast(a.visit_count || 1, b.visit_count || 1, sortDir, true);
@@ -1174,7 +1276,7 @@
       const mobileList = document.getElementById('customer-mobile-list');
 
       if (filteredCustomers.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="py-12 text-center text-slate-400">조건에 맞는 고객이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="py-12 text-center text-slate-400">조건에 맞는 고객이 없습니다.</td></tr>';
         mobileList.innerHTML = '<div class="bg-white p-10 rounded-2xl border text-center text-slate-400 text-xs">조건에 맞는 고객이 없습니다.</div>';
         document.getElementById('pagination').innerHTML = '';
         updateSelectionUI();
@@ -1197,8 +1299,16 @@
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px]">닷컴</span>`
           : '';
         const optOutBadge = c.sms_opt_out
-          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">문자거절</span>`
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">문자거부</span>`
           : '';
+
+        const teamCellHtml = (c.team_name || c.team_role || c.team_type)
+          ? `<div class="flex items-center gap-1 flex-wrap">
+               ${c.team_name ? `<span class="font-bold text-indigo-900">${escapeHtml(c.team_name)}</span>` : ''}
+               ${c.team_role ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">${escapeHtml(c.team_role)}</span>` : ''}
+               ${c.team_type ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px]">${escapeHtml(c.team_type)}</span>` : ''}
+             </div>`
+          : '<span class="text-slate-300">-</span>';
 
         return `
           <tr onclick="openDetailModal(${c.id})" class="${isChecked ? 'bg-blue-50/80' : 'hover:bg-blue-50/50'} cursor-pointer transition group">
@@ -1215,6 +1325,7 @@
             </td>
             <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${formatBirthAndAge(c)}</td>
             <td class="py-3 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(c.phone)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${teamCellHtml}</td>
             <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${contactDisplay}</td>
             <td class="py-3 px-3 whitespace-nowrap">
               ${c.dept_vip
@@ -1254,6 +1365,7 @@
       mobileList.innerHTML = slice.map(c => {
         const isChecked = selectedIds.has(c.id);
         const lastTrip = c.trips[0];
+        const teamText = formatTeamSummary(c);
         return `
           <div onclick="openDetailModal(${c.id})" class="${isChecked ? 'bg-blue-50/70 border-blue-400' : 'bg-white border-slate-200'} p-4 rounded-2xl border shadow-sm space-y-2 cursor-pointer transition">
             <div class="flex items-center justify-between">
@@ -1267,12 +1379,13 @@
                   ${escapeHtml(c.name)}
                 </button>
                 ${c.is_dotcom ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-teal-100 text-teal-800 font-bold">닷컴</span>' : ''}
-                ${c.sms_opt_out ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700 font-bold">문자거절</span>' : ''}
+                ${c.sms_opt_out ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700 font-bold">문자거부</span>' : ''}
                 <span class="text-xs text-slate-500">${formatBirthAndAge(c)}</span>
                 ${c.dept_vip ? `<span class="px-2 py-0.5 text-[11px] rounded bg-purple-100 text-purple-800 font-bold">${escapeHtml(c.dept_vip)}</span>` : ''}
               </div>
               <span class="text-xs font-semibold text-blue-600">${escapeHtml(c.phone)}</span>
             </div>
+            ${teamText ? `<div class="text-xs font-bold text-indigo-900">팀: ${escapeHtml(teamText)}</div>` : ''}
             <div class="flex flex-wrap gap-1.5 text-xs">
               <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold">이용 ${c.visit_count}회</span>
               <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold">문자예약 ${c.sms_count}회</span>
@@ -1333,10 +1446,17 @@
         ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-teal-100 text-teal-800 font-bold">닷컴손님</span>'
         : '';
       document.getElementById('d-sms-optout-badge').innerHTML = c.sms_opt_out
-        ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 font-bold">문자 거절</span>'
+        ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 font-bold">문자 거부</span>'
         : '';
       document.getElementById('d-birth').textContent = formatBirthAndAge(c);
       document.getElementById('d-phone').textContent = c.phone;
+
+      const teamBox = document.getElementById('d-team-info');
+      const teamBadges = [];
+      if (c.team_name) teamBadges.push(`<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">${escapeHtml(c.team_name)}</span>`);
+      if (c.team_role) teamBadges.push(`<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">직책: ${escapeHtml(c.team_role)}</span>`);
+      if (c.team_type) teamBadges.push(`<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 font-bold">구성: ${escapeHtml(c.team_type)}</span>`);
+      teamBox.innerHTML = teamBadges.length ? teamBadges.join('') : '<span class="text-slate-400">-</span>';
 
       const contactBox = document.getElementById('d-contact');
       if (c.contact_channel === '지인소개' && c.referrer_name) {
@@ -1384,7 +1504,7 @@
         : '<span class="text-slate-400">해당없음</span>';
 
       document.getElementById('d-sms-optout').innerHTML = c.sms_opt_out
-        ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">문자 거절 (O)</span>'
+        ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">문자 거부 (O)</span>'
         : '<span class="text-slate-400">수신 허용</span>';
 
       document.getElementById('d-agencies').innerHTML = c.agencyList.length
@@ -1438,6 +1558,13 @@
     }
 
     function renderFormPills() {
+      document.getElementById('form-team-type-pills').innerHTML = TEAM_TYPES.map(tt => `
+        <button type="button" onclick="formTeamType = (formTeamType==='${tt}' ? '' : '${tt}'); renderFormPills();"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            formTeamType === tt ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-600 hover:bg-slate-100'
+          }">${formTeamType === tt ? '✓ ' : ''}${tt}</button>
+      `).join('');
+
       document.getElementById('form-contact-pills').innerHTML = CONTACTS.map(ct => `
         <button type="button" onclick="selectFormContact('${ct}')"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
@@ -1569,10 +1696,13 @@
       document.getElementById('referrer-suggestions').classList.add('hidden');
       document.getElementById('f-phone').value = '010-';
       document.getElementById('f-birth-6').value = '';
+      document.getElementById('f-team-name').value = '';
+      document.getElementById('f-team-role').value = '';
 
       formContact = '';
       formReferrerId = null;
       formVip = '';
+      formTeamType = '';
       formAgencies.clear();
       formBrands.clear();
       formTrips = [];
@@ -1586,6 +1716,8 @@
               c.birth_date.slice(2, 4) + c.birth_date.slice(5, 7) + c.birth_date.slice(8, 10);
           }
           document.getElementById('f-phone').value = c.phone || '010-';
+          document.getElementById('f-team-name').value = c.team_name || '';
+          document.getElementById('f-team-role').value = c.team_role || '';
           document.getElementById('f-referrer-input').value = c.referrer_name || '';
           document.getElementById('f-hanatour').checked = !!c.hanatour_member;
           document.getElementById('f-dotcom').checked = !!c.is_dotcom;
@@ -1597,6 +1729,7 @@
           formContact = c.contact_channel || '';
           formReferrerId = c.referrer_id || null;
           formVip = c.dept_vip || '';
+          formTeamType = c.team_type || '';
           c.agencyList.forEach(a => formAgencies.add(a));
           c.brandList.forEach(b => formBrands.add(b));
           formTrips = c.trips.map(t => ({ ...t }));
@@ -1655,12 +1788,17 @@
       }
 
       const cleanBrands = [...formBrands].filter(b => b && b !== '허니문');
+      const teamNameVal = normalizeTeamName(document.getElementById('f-team-name').value);
+      const teamRoleVal = document.getElementById('f-team-role').value.trim() || null;
 
       const payload = {
         name: document.getElementById('f-name').value.trim(),
         birth_date: parsedBirth ? parsedBirth.birth_date : null,
         birth_year: parsedBirth ? parsedBirth.birth_year : null,
         phone: phoneVal,
+        team_name: teamNameVal || null,
+        team_role: teamRoleVal,
+        team_type: formTeamType || null,
         contact_channel: formContact || null,
         referrer_name: formContact === '지인소개' ? (refNameInput || null) : null,
         referrer_id: formContact === '지인소개' ? (linkedRefId || null) : null,
@@ -1714,11 +1852,15 @@
         ? customers.filter(c => selectedIds.has(c.id))
         : filteredCustomers;
 
-      const headers = ['성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님,문자거절'];
+      const headers = ['성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님,문자거부'];
       const rows = exportList.map(c => {
         const lt = c.trips[0] || {};
         return [
-          c.name, c.birth_date || '', c.phone, c.contact_channel || '', c.referrer_name || '',
+          c.name, c.birth_date || '', c.phone,
+          `"${(c.team_name || '').replace(/"/g, '""')}"`,
+          `"${(c.team_role || '').replace(/"/g, '""')}"`,
+          c.team_type || '',
+          c.contact_channel || '', c.referrer_name || '',
           c.dept_vip || '', c.hanatour_member ? 'Y' : 'N',
           `"${c.agencyList.join(', ')}"`, `"${c.brandList.join(', ')}"`,
           c.visit_count || 1, c.sms_count || 0,
@@ -1748,9 +1890,9 @@
 
     function downloadSampleCSV() {
       const sample = [
-        '성함,생년월일,연락처,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님,문자거절',
-        '김철수,720514,010-1234-5678,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,"서유럽",2026-10-15,골프,김철수팀 / 인원: 4명,N,N',
-        '이영희@,831102,010-9876-5432,네이버,,세이지,Y,하나투어,"크루즈, 프리미엄",1,0,"이탈리아, 프랑스",2026-11-20,크루즈,유형: 허니문,Y,Y'
+        '성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님,문자거부',
+        '박혜진,720514,010-1234-5678,박혜진님팀,회장님,모임,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,"서유럽",2026-10-15,골프,단체 대표,N,N',
+        '이영희@,831102,010-9876-5432,이영희님팀,대표자,가족,네이버,,세이지,Y,하나투어,"크루즈, 프리미엄",1,0,"이탈리아, 프랑스",2026-11-20,크루즈,가족 대표자,Y,Y'
       ].join('\n');
       const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1806,6 +1948,9 @@
         return alert('등록할 데이터가 없습니다.');
       }
 
+      const headerCols = parseCSVLine(lines[0]);
+      const hasTeamCols = headerCols.includes('팀명') || headerCols.includes('직책') || headerCols.includes('팀구성');
+
       const existingMap = new Map();
       const nameToIdMap = new Map();
       customers.forEach(c => {
@@ -1834,35 +1979,72 @@
           if (p6 && !p6.invalid) bDate = p6.birth_date;
         }
 
-        const contactCh = cols[3] || null;
-        const refName = contactCh === '지인소개' ? (cols[4] || null) : null;
-        const vipVal = VIP_OPTIONS.includes(cols[5]) ? cols[5] : '';
-        const cleanStyleList = (cols[8] || '').split(',').map(s => s.trim()).filter(b => b && b !== '허니문');
-        const region = cols[11] || '';
-        const tDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[12]) ? cols[12] : '';
-        const brand = cols[13] || '';
+        let teamName = null, teamRole = null, teamType = null;
+        let contactCh = null, refName = null, vipVal = '', hanaRaw = '', agencyRaw = '', styleRaw = '';
+        let visitRaw = '', smsRaw = '', region = '', tDate = '', brand = '', memoVal = '', dotcomRaw = '', optOutRaw = '';
+
+        if (hasTeamCols) {
+          teamName = normalizeTeamName(cols[3]) || null;
+          teamRole = cols[4] || null;
+          teamType = TEAM_TYPES.includes(cols[5]) ? cols[5] : (cols[5] || null);
+          contactCh = cols[6] || null;
+          refName = contactCh === '지인소개' ? (cols[7] || null) : null;
+          vipVal = VIP_OPTIONS.includes(cols[8]) ? cols[8] : '';
+          hanaRaw = cols[9];
+          agencyRaw = cols[10];
+          styleRaw = cols[11];
+          visitRaw = cols[12];
+          smsRaw = cols[13];
+          region = cols[14] || '';
+          tDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[15]) ? cols[15] : '';
+          brand = cols[16] || '';
+          memoVal = cols[17] || '';
+          dotcomRaw = cols[18];
+          optOutRaw = cols[19];
+        } else {
+          // 기존 16열 양식 호환
+          contactCh = cols[3] || null;
+          refName = contactCh === '지인소개' ? (cols[4] || null) : null;
+          vipVal = VIP_OPTIONS.includes(cols[5]) ? cols[5] : '';
+          hanaRaw = cols[6];
+          agencyRaw = cols[7];
+          styleRaw = cols[8];
+          visitRaw = cols[9];
+          smsRaw = cols[10];
+          region = cols[11] || '';
+          tDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[12]) ? cols[12] : '';
+          brand = cols[13] || '';
+          memoVal = cols[14] || '';
+          dotcomRaw = cols[15];
+          optOutRaw = cols[16];
+        }
+
+        const cleanStyleList = (styleRaw || '').split(',').map(s => s.trim()).filter(b => b && b !== '허니문');
         const trips = (region || tDate) ? [{ region, date: tDate, brand }] : [];
-        const dotcomFlag = isYes(cols[15]) || name.includes('@');
-        const optOutFlag = isYes(cols[16]);
+        const dotcomFlag = isYes(dotcomRaw) || name.includes('@');
+        const optOutFlag = isYes(optOutRaw);
 
         const rowObj = {
           name,
           birth_date: bDate,
           birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null,
           phone,
+          team_name: teamName,
+          team_role: teamRole,
+          team_type: teamType,
           contact_channel: contactCh,
           referrer_name: refName,
           referrer_id: refName ? (nameToIdMap.get(refName.trim()) || null) : null,
           dept_vip: vipVal,
-          hanatour_member: isYes(cols[6]),
-          used_agencies: cols[7] || null,
+          hanatour_member: isYes(hanaRaw),
+          used_agencies: agencyRaw || null,
           preferred_styles: cleanStyleList.join(', ') || null,
-          visit_count: parseInt(cols[9], 10) || 1,
-          sms_count: parseInt(cols[10], 10) || 0,
+          visit_count: parseInt(visitRaw, 10) || 1,
+          sms_count: parseInt(smsRaw, 10) || 0,
           travel_history: trips,
           destinations: region || null,
           last_travel_date: tDate || null,
-          memo: cols[14] || null,
+          memo: memoVal || null,
           is_dotcom: dotcomFlag,
           sms_opt_out: optOutFlag
         };
