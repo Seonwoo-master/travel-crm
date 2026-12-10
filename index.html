@@ -154,7 +154,7 @@
 
       <!-- 오른쪽 검색바 + 목록 -->
       <main class="space-y-3 min-w-0">
-        <!-- 깔끔한 검색창 (성함, 연락처, 팀명) -->
+        <!-- 검색창 (성함, 연락처, 팀명) -->
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-2">
           <input id="search-input" type="text"
             placeholder="성함, 연락처, 팀명 검색"
@@ -246,7 +246,7 @@
                     문자 발송 예약 횟수 <span id="th-sort-sms" class="text-slate-400 ml-0.5">⇅</span>
                   </th>
                   <th onclick="toggleColumnSort('travel')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    이전에 다녀오신 여행지 <span id="th-sort-travel" class="text-slate-400 ml-0.5">⇅</span>
+                    여행지 정보 <span id="th-sort-travel" class="text-slate-400 ml-0.5">⇅</span>
                   </th>
                 </tr>
               </thead>
@@ -362,13 +362,14 @@
           </div>
         </div>
 
+        <!-- 여행지 정보 (지역, 브랜드, 출도착일) -->
         <div class="p-3.5 space-y-2">
-          <span class="font-bold text-slate-600 block">이전 여행지 정보</span>
+          <span class="font-bold text-slate-600 block">여행지 정보</span>
           <div class="overflow-x-auto border rounded-lg">
             <table class="w-full text-left text-xs border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b text-slate-500">
-                  <th class="py-2 px-2.5">날짜</th>
+                  <th class="py-2 px-2.5">출도착일</th>
                   <th class="py-2 px-2.5">지역</th>
                   <th class="py-2 px-2.5">브랜드</th>
                 </tr>
@@ -522,14 +523,13 @@
           </div>
         </div>
 
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-slate-700">이전 여행지 정보</label>
+        <!-- 여행지 정보 (지역, 브랜드, 출도착일 듀얼 달력 팝오버) -->
+        <div class="space-y-2 relative" id="trip-section-wrap">
+          <label class="block text-xs font-bold text-slate-700">여행지 정보</label>
           <div class="flex flex-col md:flex-row gap-2">
-            <input id="trip-region-input" type="text"
+            <input id="trip-region-input" type="text" placeholder="지역"
               class="flex-1 min-w-0 px-3 py-2 border rounded-xl text-xs bg-white" />
-            <input id="trip-date-input" type="date"
-              class="w-full md:w-36 shrink-0 px-2.5 py-2 border rounded-xl text-xs bg-white" />
-            <select id="trip-brand-input" class="w-full md:w-36 shrink-0 px-2.5 py-2 border rounded-xl text-xs bg-white">
+            <select id="trip-brand-input" class="w-full md:w-32 shrink-0 px-2.5 py-2 border rounded-xl text-xs bg-white">
               <option value="">브랜드</option>
               <option value="세이브">세이브</option>
               <option value="세이브 노옵션">세이브 노옵션</option>
@@ -542,11 +542,58 @@
               <option value="골프">골프</option>
               <option value="인센티브">인센티브</option>
             </select>
+
+            <!-- 출도착일 기간 선택 버튼 + 달력 이모지 -->
+            <div class="relative flex items-center w-full md:w-56 shrink-0">
+              <button type="button" id="trip-range-btn" onclick="toggleDualCalendar(event)"
+                class="w-full px-3 py-2 border rounded-xl text-xs bg-white hover:bg-slate-50 flex items-center justify-between gap-1.5 text-left">
+                <span id="trip-range-display" class="text-slate-400 truncate">출도착일 선택</span>
+                <span class="text-sm leading-none shrink-0" title="달력 열기">📅</span>
+              </button>
+              <button type="button" id="trip-range-clear" onclick="clearTripRange(event)"
+                class="hidden ml-1 px-2 py-2 text-xs text-slate-400 hover:text-red-500" title="날짜 지우기">
+                ✕
+              </button>
+            </div>
+
             <button type="button" onclick="addTripEntry()"
               class="w-full md:w-auto shrink-0 whitespace-nowrap px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl">
               + 추가
             </button>
           </div>
+
+          <!-- 작은 달력 두 개 팝오버 (출발일 / 도착일 범위 선택) -->
+          <div id="dual-calendar-popover" onclick="event.stopPropagation()"
+            class="hidden mt-1.5 p-3.5 bg-white border border-slate-300 rounded-2xl shadow-xl z-50 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
+              <div class="flex items-center gap-2">
+                <span id="cal-step-hint" class="font-bold text-blue-700">출발일을 클릭하세요</span>
+                <span id="cal-selected-preview" class="text-[11px] text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="shiftDualCalendarMonths(-1)"
+                  class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">‹ 이전달</button>
+                <button type="button" onclick="shiftDualCalendarMonths(1)"
+                  class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">다음달 ›</button>
+              </div>
+            </div>
+
+            <!-- 나란히 뜨는 작은 달력 두 개 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="cal-pane-left" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
+              <div id="cal-pane-right" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <button type="button" onclick="clearTripRange(event)"
+                class="px-2.5 py-1 text-slate-500 hover:text-red-600 font-medium">날짜 초기화</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="closeDualCalendar()"
+                  class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">확인</button>
+              </div>
+            </div>
+          </div>
+
           <div id="form-trips-list" class="space-y-1.5"></div>
         </div>
 
@@ -630,7 +677,7 @@
       { key: 'vip', label: '백화점VIP' },
       { key: 'visit', label: '대리점 이용 횟수' },
       { key: 'sms', label: '문자 발송 예약 횟수' },
-      { key: 'travel', label: '이전에 다녀오신 여행지' }
+      { key: 'travel', label: '여행지 정보' }
     ];
 
     let db = null;
@@ -657,6 +704,12 @@
     let formBrands = new Set();
     let formTrips = [];
 
+    // 듀얼 달력(출도착일) 상태
+    let calBaseYear = new Date().getFullYear();
+    let calBaseMonth = new Date().getMonth(); // 0-indexed
+    let pendingStartDate = '';
+    let pendingEndDate = '';
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -664,6 +717,27 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function normalizeTripItem(t) {
+      const start = t.start_date || t.date || '';
+      const end = t.end_date || '';
+      return {
+        region: t.region || '',
+        brand: t.brand || '',
+        start_date: start,
+        end_date: end,
+        date: start
+      };
+    }
+
+    function formatTripDateRange(t) {
+      const start = t.start_date || t.date || '';
+      const end = t.end_date || '';
+      if (start && end && start !== end) return `${start} ~ ${end}`;
+      if (start) return start;
+      if (end) return `~ ${end}`;
+      return '';
     }
 
     function normalizeTeamName(val) {
@@ -778,6 +852,165 @@
       }
     }
 
+    // 듀얼 달력 팝오버 제어
+    function toggleDualCalendar(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('dual-calendar-popover');
+      if (pop.classList.contains('hidden')) {
+        if (pendingStartDate && /^\d{4}-\d{2}-\d{2}$/.test(pendingStartDate)) {
+          calBaseYear = parseInt(pendingStartDate.slice(0, 4), 10);
+          calBaseMonth = parseInt(pendingStartDate.slice(5, 7), 10) - 1;
+        } else {
+          const now = new Date();
+          calBaseYear = now.getFullYear();
+          calBaseMonth = now.getMonth();
+        }
+        renderDualCalendar();
+        pop.classList.remove('hidden');
+      } else {
+        pop.classList.add('hidden');
+      }
+    }
+
+    function closeDualCalendar() {
+      document.getElementById('dual-calendar-popover').classList.add('hidden');
+    }
+
+    function shiftDualCalendarMonths(delta) {
+      calBaseMonth += delta;
+      while (calBaseMonth < 0) {
+        calBaseMonth += 12;
+        calBaseYear -= 1;
+      }
+      while (calBaseMonth > 11) {
+        calBaseMonth -= 12;
+        calBaseYear += 1;
+      }
+      renderDualCalendar();
+    }
+
+    function onCalendarDayClick(dateStr) {
+      if (!pendingStartDate || (pendingStartDate && pendingEndDate)) {
+        pendingStartDate = dateStr;
+        pendingEndDate = '';
+      } else {
+        if (dateStr < pendingStartDate) {
+          pendingEndDate = pendingStartDate;
+          pendingStartDate = dateStr;
+        } else {
+          pendingEndDate = dateStr;
+        }
+      }
+      updateTripRangeDisplay();
+      renderDualCalendar();
+    }
+
+    function clearTripRange(e) {
+      if (e) e.stopPropagation();
+      pendingStartDate = '';
+      pendingEndDate = '';
+      updateTripRangeDisplay();
+      renderDualCalendar();
+    }
+
+    function updateTripRangeDisplay() {
+      const disp = document.getElementById('trip-range-display');
+      const clearBtn = document.getElementById('trip-range-clear');
+      if (pendingStartDate && pendingEndDate) {
+        disp.textContent = `${pendingStartDate} ~ ${pendingEndDate}`;
+        disp.className = 'text-slate-900 font-semibold truncate';
+        clearBtn.classList.remove('hidden');
+      } else if (pendingStartDate) {
+        disp.textContent = `${pendingStartDate} ~ 도착일 선택`;
+        disp.className = 'text-blue-700 font-semibold truncate';
+        clearBtn.classList.remove('hidden');
+      } else {
+        disp.textContent = '출도착일 선택';
+        disp.className = 'text-slate-400 truncate';
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function buildSingleMonthHtml(year, monthIdx, roleTag) {
+      const firstDay = new Date(year, monthIdx, 1).getDay();
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const weekHeaders = ['일', '월', '화', '수', '목', '금', '토'];
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += '<div class="h-7"></div>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(monthIdx + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const iso = `${year}-${mStr}-${dStr}`;
+
+        const isStart = pendingStartDate === iso;
+        const isEnd = pendingEndDate === iso;
+        const isInRange = pendingStartDate && pendingEndDate && iso > pendingStartDate && iso < pendingEndDate;
+
+        let cls = 'h-7 w-full rounded-lg text-[11px] font-medium transition flex items-center justify-center ';
+        if (isStart || isEnd) {
+          cls += 'bg-blue-600 text-white font-bold shadow-sm';
+        } else if (isInRange) {
+          cls += 'bg-blue-100 text-blue-900 font-semibold';
+        } else {
+          const dow = (firstDay + d - 1) % 7;
+          const colorCls = dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-700');
+          cls += `${colorCls} hover:bg-slate-200/70`;
+        }
+
+        cellsHtml += `<button type="button" onclick="onCalendarDayClick('${iso}')" class="${cls}">${d}</button>`;
+      }
+
+      return `
+        <div>
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-xs font-bold text-slate-800">${year}년 ${monthIdx + 1}월</span>
+            <span class="text-[10px] font-semibold text-slate-400">${roleTag}</span>
+          </div>
+          <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] font-bold text-slate-400 mb-1">
+            ${weekHeaders.map((w, idx) => `<div class="${idx === 0 ? 'text-rose-500' : (idx === 6 ? 'text-blue-500' : '')}">${w}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-0.5">
+            ${cellsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDualCalendar() {
+      const leftYear = calBaseYear;
+      const leftMonth = calBaseMonth;
+      const rightYear = leftMonth === 11 ? leftYear + 1 : leftYear;
+      const rightMonth = (leftMonth + 1) % 12;
+
+      document.getElementById('cal-pane-left').innerHTML = buildSingleMonthHtml(leftYear, leftMonth, '달력 1');
+      document.getElementById('cal-pane-right').innerHTML = buildSingleMonthHtml(rightYear, rightMonth, '달력 2');
+
+      const hint = document.getElementById('cal-step-hint');
+      const preview = document.getElementById('cal-selected-preview');
+      if (!pendingStartDate) {
+        hint.textContent = '1) 출발일을 클릭하세요';
+        preview.textContent = '';
+      } else if (!pendingEndDate) {
+        hint.textContent = '2) 도착일을 클릭하세요';
+        preview.textContent = `출발: ${pendingStartDate}`;
+      } else {
+        hint.textContent = '여행 기간 선택 완료';
+        preview.textContent = `${pendingStartDate} ~ ${pendingEndDate}`;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('trip-section-wrap');
+      const pop = document.getElementById('dual-calendar-popover');
+      if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
     function setStatus(msg, isError = false) {
       const el = document.getElementById('system-status');
       if (!el) return;
@@ -873,9 +1106,9 @@
       }
 
       customers = all.map(c => {
-        let trips = Array.isArray(c.travel_history) ? c.travel_history : [];
+        let trips = Array.isArray(c.travel_history) ? c.travel_history.map(normalizeTripItem) : [];
         if (trips.length === 0 && (c.destinations || c.last_travel_date)) {
-          trips = [{ region: c.destinations || '-', date: c.last_travel_date || '', brand: '' }];
+          trips = [normalizeTripItem({ region: c.destinations || '-', date: c.last_travel_date || '', brand: '' })];
         }
         const agencyList = (c.used_agencies || '').split(',').map(s => s.trim()).filter(Boolean);
         const brandList = (c.preferred_styles || '').split(',').map(s => s.trim()).filter(b => b && b !== '허니문');
@@ -1206,7 +1439,6 @@
     }
 
     function renderList() {
-      // 검색창: 성함, 연락처, 팀명만 검색
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const qDigits = q.replace(/[^0-9]/g, '');
       const onlyDotcom = document.getElementById('filter-dotcom').checked;
@@ -1255,8 +1487,8 @@
         if (sortKey === 'visit') return compareWithEmptyLast(a.visit_count || 1, b.visit_count || 1, sortDir, true);
         if (sortKey === 'sms') return compareWithEmptyLast(a.sms_count || 0, b.sms_count || 0, sortDir, true);
         if (sortKey === 'travel') {
-          const tA = (a.trips[0] && a.trips[0].date) ? a.trips[0].date : (a.last_travel_date || '');
-          const tB = (b.trips[0] && b.trips[0].date) ? b.trips[0].date : (b.last_travel_date || '');
+          const tA = (a.trips[0] && (a.trips[0].start_date || a.trips[0].date)) ? (a.trips[0].start_date || a.trips[0].date) : (a.last_travel_date || '');
+          const tB = (b.trips[0] && (b.trips[0].start_date || b.trips[0].date)) ? (b.trips[0].start_date || b.trips[0].date) : (b.last_travel_date || '');
           return compareWithEmptyLast(tA, tB, sortDir, false);
         }
         return (b.created_at || '').localeCompare(a.created_at || '');
@@ -1282,6 +1514,7 @@
       tbody.innerHTML = slice.map(c => {
         const isChecked = selectedIds.has(c.id);
         const lastTrip = c.trips[0];
+        const lastTripRange = lastTrip ? formatTripDateRange(lastTrip) : '';
         const extraTrips = c.trips.length > 1 ? ` <span class="text-[11px] text-slate-400">외 ${c.trips.length - 1}건</span>` : '';
         const contactDisplay = c.contact_channel === '지인소개' && c.referrer_name
           ? `지인소개 (${escapeHtml(c.referrer_name)})`
@@ -1346,7 +1579,7 @@
                   ${lastTrip.brand ? `<span class="text-[11px] text-blue-600">[${escapeHtml(lastTrip.brand)}]</span>` : ''}
                   ${extraTrips}
                 </div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(lastTrip.date)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(lastTripRange)}</div>
               ` : '-'}
             </td>
           </tr>
@@ -1356,6 +1589,7 @@
       mobileList.innerHTML = slice.map(c => {
         const isChecked = selectedIds.has(c.id);
         const lastTrip = c.trips[0];
+        const lastTripRange = lastTrip ? formatTripDateRange(lastTrip) : '';
         const teamText = formatTeamSummary(c);
         return `
           <div onclick="openDetailModal(${c.id})" class="${isChecked ? 'bg-blue-50/70 border-blue-400' : 'bg-white border-slate-200'} p-4 rounded-2xl border shadow-sm space-y-2 cursor-pointer transition">
@@ -1383,7 +1617,7 @@
               ${c.contact_channel ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.contact_channel)}</span>` : ''}
             </div>
             <div class="text-xs text-slate-600">
-              이전에 다녀오신 여행지: <b>${lastTrip ? `${escapeHtml(lastTrip.region)} (${escapeHtml(lastTrip.date)})` : '-'}</b>
+              여행지 정보: <b>${lastTrip ? `${escapeHtml(lastTrip.region)}${lastTrip.brand ? ` [${escapeHtml(lastTrip.brand)}]` : ''}${lastTripRange ? ` (${escapeHtml(lastTripRange)})` : ''}` : '-'}</b>
             </div>
           </div>
         `;
@@ -1514,12 +1748,12 @@
       tripsBody.innerHTML = c.trips.length
         ? c.trips.map(t => `
             <tr>
-              <td class="py-2 px-2.5 text-slate-600">${escapeHtml(t.date) || '-'}</td>
+              <td class="py-2 px-2.5 text-slate-600">${escapeHtml(formatTripDateRange(t)) || '-'}</td>
               <td class="py-2 px-2.5 font-bold text-slate-800">${escapeHtml(t.region) || '-'}</td>
               <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">${escapeHtml(t.brand) || '-'}</span></td>
             </tr>
           `).join('')
-        : '<tr><td colspan="3" class="py-4 text-center text-slate-400">등록된 이전 여행지가 없습니다.</td></tr>';
+        : '<tr><td colspan="3" class="py-4 text-center text-slate-400">등록된 여행지 정보가 없습니다.</td></tr>';
 
       document.getElementById('d-memo').textContent = c.memo || '등록된 메모가 없습니다.';
       document.getElementById('d-call-link').href = `tel:${c.phone}`;
@@ -1549,11 +1783,7 @@
     }
 
     function selectFormTeamType(tt) {
-      if (formTeamType === tt) {
-        formTeamType = '';
-      } else {
-        formTeamType = tt;
-      }
+      formTeamType = (formTeamType === tt) ? '' : tt;
       syncCustomTeamTypeVisibility();
       renderFormPills();
     }
@@ -1667,13 +1897,27 @@
 
     function addTripEntry() {
       const region = document.getElementById('trip-region-input').value.trim();
-      const date = document.getElementById('trip-date-input').value;
       const brand = document.getElementById('trip-brand-input').value;
-      if (!region && !date) return alert('다녀오신 지역이나 날짜를 입력해 주세요.');
-      formTrips.unshift({ region, date, brand });
+      const start = pendingStartDate;
+      const end = pendingEndDate || pendingStartDate;
+
+      if (!region && !start) {
+        return alert('지역이나 출도착일을 입력해 주세요.');
+      }
+
+      formTrips.unshift(normalizeTripItem({
+        region,
+        brand,
+        start_date: start,
+        end_date: end
+      }));
+
       document.getElementById('trip-region-input').value = '';
-      document.getElementById('trip-date-input').value = '';
       document.getElementById('trip-brand-input').value = '';
+      pendingStartDate = '';
+      pendingEndDate = '';
+      updateTripRangeDisplay();
+      closeDualCalendar();
       renderFormTrips();
     }
 
@@ -1685,19 +1929,22 @@
     function renderFormTrips() {
       const box = document.getElementById('form-trips-list');
       if (formTrips.length === 0) {
-        box.innerHTML = '<p class="text-[11px] text-slate-400">[+ 추가]를 누르면 이전 여행지 목록에 추가됩니다.</p>';
+        box.innerHTML = '<p class="text-[11px] text-slate-400">지역·브랜드·출도착일을 입력하고 [+ 추가]를 누르면 여행지 목록에 추가됩니다.</p>';
         return;
       }
-      box.innerHTML = formTrips.map((t, idx) => `
-        <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border text-xs">
-          <div>
-            <span class="font-bold text-slate-800">${escapeHtml(t.region) || '-'}</span>
-            <span class="text-slate-500 ml-2">${escapeHtml(t.date) || ''}</span>
-            ${t.brand ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${escapeHtml(t.brand)}</span>` : ''}
+      box.innerHTML = formTrips.map((t, idx) => {
+        const rangeText = formatTripDateRange(t);
+        return `
+          <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border text-xs">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="font-bold text-slate-800">${escapeHtml(t.region) || '-'}</span>
+              ${t.brand ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${escapeHtml(t.brand)}</span>` : ''}
+              ${rangeText ? `<span class="text-slate-600 font-medium">(${escapeHtml(rangeText)})</span>` : ''}
+            </div>
+            <button type="button" onclick="removeTripEntry(${idx})" class="text-red-500 hover:underline text-[11px]">삭제</button>
           </div>
-          <button type="button" onclick="removeTripEntry(${idx})" class="text-red-500 hover:underline text-[11px]">삭제</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function openEditModal(id = null) {
@@ -1712,6 +1959,11 @@
       document.getElementById('f-team-role').value = '';
       document.getElementById('f-team-type-custom').value = '';
       document.getElementById('custom-team-type-wrap').classList.add('hidden');
+
+      pendingStartDate = '';
+      pendingEndDate = '';
+      updateTripRangeDisplay();
+      closeDualCalendar();
 
       formContact = '';
       formReferrerId = null;
@@ -1756,7 +2008,7 @@
 
           c.agencyList.forEach(a => formAgencies.add(a));
           c.brandList.forEach(b => formBrands.add(b));
-          formTrips = c.trips.map(t => ({ ...t }));
+          formTrips = c.trips.map(t => normalizeTripItem(t));
         }
       }
 
@@ -1771,6 +2023,7 @@
     }
 
     function closeEditModal() {
+      closeDualCalendar();
       const modal = document.getElementById('edit-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -1794,13 +2047,17 @@
       }
 
       const pendingRegion = document.getElementById('trip-region-input').value.trim();
-      const pendingDate = document.getElementById('trip-date-input').value;
       const pendingBrand = document.getElementById('trip-brand-input').value;
-      if (pendingRegion || pendingDate) {
-        formTrips.unshift({ region: pendingRegion, date: pendingDate, brand: pendingBrand });
+      if (pendingRegion || pendingStartDate) {
+        formTrips.unshift(normalizeTripItem({
+          region: pendingRegion,
+          brand: pendingBrand,
+          start_date: pendingStartDate,
+          end_date: pendingEndDate || pendingStartDate
+        }));
       }
 
-      formTrips.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      formTrips.sort((a, b) => ((b.start_date || b.date || '').localeCompare(a.start_date || a.date || '')));
       const latestTrip = formTrips[0] || {};
 
       const id = document.getElementById('f-id').value;
@@ -1843,7 +2100,7 @@
         sms_count: parseInt(document.getElementById('f-sms-count').value, 10) || 0,
         travel_history: formTrips,
         destinations: formTrips.map(t => t.region).filter(Boolean).join(', ') || null,
-        last_travel_date: latestTrip.date || null,
+        last_travel_date: latestTrip.start_date || latestTrip.date || null,
         memo: document.getElementById('f-memo').value.trim() || null
       };
 
@@ -1883,7 +2140,7 @@
         ? customers.filter(c => selectedIds.has(c.id))
         : filteredCustomers;
 
-      const headers = ['성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님,문자거부'];
+      const headers = ['성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,여행지역,출발일,도착일,브랜드,메모,닷컴손님,문자거부'];
       const rows = exportList.map(c => {
         const lt = c.trips[0] || {};
         return [
@@ -1895,7 +2152,10 @@
           c.dept_vip || '', c.hanatour_member ? 'Y' : 'N',
           `"${c.agencyList.join(', ')}"`, `"${c.brandList.join(', ')}"`,
           c.visit_count || 1, c.sms_count || 0,
-          `"${(lt.region || '').replace(/"/g, '""')}"`, lt.date || '', lt.brand || '',
+          `"${(lt.region || '').replace(/"/g, '""')}"`,
+          lt.start_date || lt.date || '',
+          lt.end_date || '',
+          lt.brand || '',
           `"${(c.memo || '').replace(/[\n"]/g, ' ')}"`,
           c.is_dotcom ? 'Y' : 'N',
           c.sms_opt_out ? 'Y' : 'N'
@@ -1921,9 +2181,9 @@
 
     function downloadSampleCSV() {
       const sample = [
-        '성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,이전여행지역,이전여행날짜,브랜드,메모,닷컴손님,문자거부',
-        '박혜진,720514,010-1234-5678,박혜진님팀,회장님,모임,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,"서유럽",2026-10-15,골프,,N,N',
-        '이영희@,831102,010-9876-5432,이영희님팀,총무님,가족,네이버,,세이지,Y,하나투어,"크루즈, 프리미엄",1,0,"이탈리아, 프랑스",2026-11-20,크루즈,,Y,Y'
+        '성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,여행지역,출발일,도착일,브랜드,메모,닷컴손님,문자거부',
+        '박혜진,720514,010-1234-5678,박혜진님팀,회장님,모임,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,"서유럽",2026-10-15,2026-10-22,골프,,N,N',
+        '이영희@,831102,010-9876-5432,이영희님팀,총무님,가족,네이버,,세이지,Y,하나투어,"크루즈, 프리미엄",1,0,"이탈리아, 프랑스",2026-11-20,2026-11-27,크루즈,,Y,Y'
       ].join('\n');
       const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1981,6 +2241,7 @@
 
       const headerCols = parseCSVLine(lines[0]);
       const hasTeamCols = headerCols.includes('팀명') || headerCols.includes('직책') || headerCols.includes('팀구성');
+      const hasEndDateCol = headerCols.includes('도착일');
 
       const existingMap = new Map();
       const nameToIdMap = new Map();
@@ -2012,9 +2273,9 @@
 
         let teamName = null, teamRole = null, teamType = null;
         let contactCh = null, refName = null, vipVal = '', hanaRaw = '', agencyRaw = '', styleRaw = '';
-        let visitRaw = '', smsRaw = '', region = '', tDate = '', brand = '', memoVal = '', dotcomRaw = '', optOutRaw = '';
+        let visitRaw = '', smsRaw = '', region = '', startDate = '', endDate = '', brand = '', memoVal = '', dotcomRaw = '', optOutRaw = '';
 
-        if (hasTeamCols) {
+        if (hasTeamCols && hasEndDateCol) {
           teamName = normalizeTeamName(cols[3]) || null;
           teamRole = cols[4] || null;
           teamType = cols[5] || null;
@@ -2027,7 +2288,26 @@
           visitRaw = cols[12];
           smsRaw = cols[13];
           region = cols[14] || '';
-          tDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[15]) ? cols[15] : '';
+          startDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[15]) ? cols[15] : '';
+          endDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[16]) ? cols[16] : '';
+          brand = cols[17] || '';
+          memoVal = cols[18] || '';
+          dotcomRaw = cols[19];
+          optOutRaw = cols[20];
+        } else if (hasTeamCols) {
+          teamName = normalizeTeamName(cols[3]) || null;
+          teamRole = cols[4] || null;
+          teamType = cols[5] || null;
+          contactCh = cols[6] || null;
+          refName = contactCh === '지인소개' ? (cols[7] || null) : null;
+          vipVal = VIP_OPTIONS.includes(cols[8]) ? cols[8] : '';
+          hanaRaw = cols[9];
+          agencyRaw = cols[10];
+          styleRaw = cols[11];
+          visitRaw = cols[12];
+          smsRaw = cols[13];
+          region = cols[14] || '';
+          startDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[15]) ? cols[15] : '';
           brand = cols[16] || '';
           memoVal = cols[17] || '';
           dotcomRaw = cols[18];
@@ -2042,7 +2322,7 @@
           visitRaw = cols[9];
           smsRaw = cols[10];
           region = cols[11] || '';
-          tDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[12]) ? cols[12] : '';
+          startDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[12]) ? cols[12] : '';
           brand = cols[13] || '';
           memoVal = cols[14] || '';
           dotcomRaw = cols[15];
@@ -2050,7 +2330,9 @@
         }
 
         const cleanStyleList = (styleRaw || '').split(',').map(s => s.trim()).filter(b => b && b !== '허니문');
-        const trips = (region || tDate) ? [{ region, date: tDate, brand }] : [];
+        const trips = (region || startDate || endDate)
+          ? [normalizeTripItem({ region, start_date: startDate, end_date: endDate, brand })]
+          : [];
         const dotcomFlag = isYes(dotcomRaw) || name.includes('@');
         const optOutFlag = isYes(optOutRaw);
 
@@ -2073,7 +2355,7 @@
           sms_count: parseInt(smsRaw, 10) || 0,
           travel_history: trips,
           destinations: region || null,
-          last_travel_date: tDate || null,
+          last_travel_date: startDate || null,
           memo: memoVal || null,
           is_dotcom: dotcomFlag,
           sms_opt_out: optOutFlag
