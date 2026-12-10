@@ -107,6 +107,12 @@
           </label>
         </div>
 
+        <!-- 연령대 -->
+        <div class="pb-2.5 border-b border-slate-100">
+          <label class="block font-bold text-slate-700 mb-1.5">연령대</label>
+          <div id="filter-age-group-checks" class="flex flex-wrap gap-1"></div>
+        </div>
+
         <!-- 방문경로 -->
         <div class="pb-2.5 border-b border-slate-100">
           <label class="block font-bold text-slate-700 mb-1.5">방문경로</label>
@@ -705,6 +711,7 @@
     const SUPABASE_URL = 'https://fgmutpqoduginyhupamg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_E4JmNOqlOaZtrlVmLCyNbQ_5hrKDCgy';
 
+    const AGE_GROUPS = ['10~20', '20~30', '30~40', '40~50', '50~60', '70이상'];
     const CONTACTS = ['워크인', '문자', '네이버', '지인소개'];
     const VIP_OPTIONS = ['그린', '세이지', '자스민', '자스민블루', '자스민블랙'];
     const VIP_RANK = { '그린': 1, '세이지': 2, '자스민': 3, '자스민블루': 4, '자스민블랙': 5 };
@@ -734,6 +741,7 @@
     let sortKey = 'created_at';
     let sortDir = 'desc';
 
+    let fAgeGroups = new Set();
     let fContacts = new Set();
     let fVips = new Set();
     let fAgencies = new Set();
@@ -857,6 +865,17 @@
         return age >= 0 && age <= 125 ? age : null;
       }
       return null;
+    }
+
+    function getCustomerAgeGroup(c) {
+      const age = calculateAgeFromDate(c.birth_date, c.birth_year);
+      if (age === null || age < 10) return null;
+      if (age < 30) return '10~20';
+      if (age < 40) return '20~30';
+      if (age < 50) return '30~40';
+      if (age < 60) return '40~50';
+      if (age < 70) return '50~60';
+      return '70이상';
     }
 
     function formatBirthAndAge(c) {
@@ -1373,6 +1392,9 @@
     }
 
     function renderDetailedFilters() {
+      document.getElementById('filter-age-group-checks').innerHTML = AGE_GROUPS.map(ag =>
+        makeCheckboxItemHtml(ag, ag, fAgeGroups.has(ag), 'ageGroup')
+      ).join('');
       document.getElementById('filter-contact-checks').innerHTML = CONTACTS.map(ct =>
         makeCheckboxItemHtml(ct, ct, fContacts.has(ct), 'contact')
       ).join('');
@@ -1402,6 +1424,7 @@
         else fSms.add(num);
       } else {
         const targetMap = {
+          ageGroup: fAgeGroups,
           contact: fContacts,
           vip: fVips,
           agency: fAgencies,
@@ -1443,7 +1466,7 @@
       const extraChecks =
         (document.getElementById('filter-dotcom').checked ? 1 : 0) +
         (document.getElementById('filter-sms-optout').checked ? 1 : 0);
-      const count = fContacts.size + fVips.size + fAgencies.size + fTeamTypes.size + fSelectedBrands.size + fSms.size + extraChecks;
+      const count = fAgeGroups.size + fContacts.size + fVips.size + fAgencies.size + fTeamTypes.size + fSelectedBrands.size + fSms.size + extraChecks;
       const badge = document.getElementById('active-filter-badge');
       const resetBtn = document.getElementById('reset-all-btn');
       const hasSearch = document.getElementById('search-input').value.trim().length > 0;
@@ -1460,6 +1483,7 @@
     }
 
     function resetFilters() {
+      fAgeGroups.clear();
       fContacts.clear();
       fVips.clear();
       fAgencies.clear();
@@ -1663,6 +1687,11 @@
           const phoneTextMatch = (c.phone || '').toLowerCase().includes(q);
           const phoneDigitMatch = qDigits.length >= 2 && phoneDigits.includes(qDigits);
           if (!nameMatch && !teamMatch && !phoneTextMatch && !phoneDigitMatch) return false;
+        }
+
+        if (fAgeGroups.size > 0) {
+          const ag = getCustomerAgeGroup(c);
+          if (!ag || !fAgeGroups.has(ag)) return false;
         }
 
         if (!matchesTravelDateFilter(c)) return false;
