@@ -109,55 +109,55 @@
             </button>
           </div>
 
-          <!-- 0. 담당자 (최상단) -->
+          <!-- 담당자 (최상단) -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">담당자</label>
             <div id="filter-manager-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 1. 팀구성 -->
+          <!-- 팀구성 -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">팀구성</label>
             <div id="filter-team-type-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 2. 선호 여행 브랜드 -->
+          <!-- 선호 여행 브랜드 -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">선호 여행 브랜드</label>
             <div id="filter-brand-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 3. 문자 발송 횟수 -->
+          <!-- 문자 발송 횟수 -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">문자 발송 횟수</label>
             <div id="filter-sms-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 4. 방문경로 -->
+          <!-- 방문경로 -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">방문경로</label>
             <div id="filter-contact-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 5. 연령대 -->
+          <!-- 연령대 -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">연령대</label>
             <div id="filter-age-group-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 6. 백화점VIP -->
+          <!-- 백화점VIP -->
           <div class="pb-2.5 border-b border-slate-100">
             <label class="block font-bold text-slate-700 mb-1.5">백화점VIP</label>
             <div id="filter-vip-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 7. 닷컴손님 -->
+          <!-- 유형 -->
           <div class="pb-2.5 border-b border-slate-100">
-            <label class="block font-bold text-slate-700 mb-1.5">닷컴손님</label>
+            <label class="block font-bold text-slate-700 mb-1.5">유형</label>
             <div id="filter-dotcom-checks" class="flex flex-wrap gap-1"></div>
           </div>
 
-          <!-- 8. 문자 -->
+          <!-- 문자 -->
           <div>
             <label class="block font-bold text-slate-700 mb-1.5">문자</label>
             <div id="filter-sms-optout-checks" class="flex flex-wrap gap-1"></div>
@@ -327,7 +327,7 @@
       </div>
     </div>
 
-    <!-- 탭 2: 출,도착 관리 (큰 달력) -->
+    <!-- 탭 2: 출,도착 관리 (큰 달력 + 출발임박 14일) -->
     <section id="tab-panel-schedule" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -335,9 +335,10 @@
             <h2 class="text-base md:text-lg font-bold text-slate-900">출,도착 일정 달력</h2>
             <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">출발 표시</span>
             <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">도착 표시</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">오늘 표시</span>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <select id="schedule-manager-filter" onchange="renderBigScheduleCalendar()"
               class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold bg-white">
               <option value="">전체 담당자</option>
@@ -347,7 +348,7 @@
             <button type="button" onclick="shiftBigScheduleMonth(-1)"
               class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">‹ 이전달</button>
             <button type="button" onclick="goBigScheduleToday()"
-              class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">이번달</button>
+              class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm">오늘</button>
             <button type="button" onclick="shiftBigScheduleMonth(1)"
               class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">다음달 ›</button>
           </div>
@@ -379,6 +380,19 @@
           </div>
           <div id="selected-day-schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600"></div>
         </div>
+      </div>
+
+      <!-- 달력 아래: 출발임박(오늘 ~ +14일) 예약건 별도 정리 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-base font-bold text-slate-900">출발임박 예약건 (오늘 ~ 14일 이내)</h3>
+            <span id="imminent-range-label" class="text-xs text-slate-500"></span>
+          </div>
+          <span id="imminent-departure-count" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">0건</span>
+        </div>
+
+        <div id="imminent-departure-list" class="space-y-2 text-xs"></div>
       </div>
     </section>
   </div>
@@ -442,7 +456,7 @@
         </div>
 
         <div class="p-3.5 flex items-center justify-between">
-          <span class="font-bold text-slate-600">닷컴손님 여부</span>
+          <span class="font-bold text-slate-600">유형</span>
           <span id="d-dotcom" class="font-semibold"></span>
         </div>
 
@@ -620,7 +634,7 @@
           </label>
           <label class="inline-flex items-center gap-2 text-xs font-bold text-teal-800 bg-teal-50/70 px-3.5 py-2.5 rounded-xl border border-teal-200 cursor-pointer">
             <input id="f-dotcom" type="checkbox" class="w-4 h-4 rounded text-teal-600" />
-            <span>닷컴손님</span>
+            <span>닷컴손님 (유형)</span>
           </label>
           <label class="inline-flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50/70 px-3.5 py-2.5 rounded-xl border border-rose-200 cursor-pointer">
             <input id="f-sms-optout" type="checkbox" class="w-4 h-4 rounded text-rose-600" />
@@ -659,6 +673,7 @@
               <option value="프리미엄">프리미엄</option>
               <option value="우리끼리">우리끼리</option>
               <option value="밍글링">밍글링</option>
+              <option value="허니문">허니문</option>
               <option value="크루즈">크루즈</option>
               <option value="골프">골프</option>
               <option value="인센티브">인센티브</option>
@@ -786,9 +801,9 @@
     const MANAGERS = ['김선우', '김선동'];
     const TEAM_TYPES = ['가족', '모임', '회사', '기타'];
     const PRESET_TEAM_TYPES = new Set(['가족', '모임', '회사']);
-    const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '밍글링', '크루즈', '골프', '인센티브'];
+    const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '밍글링', '허니문', '크루즈', '골프', '인센티브'];
     const SMS_BUCKETS = ['0', '1~2', '3~5', '6회이상'];
-    const CONTACTS = ['워크인', '문자', '네이버', '지인소개'];
+    const CONTACTS = ['워크인', '네이버 플레이스', '네이버 블로그', '네이버 밴드', '인스타그램', '카카오채널', '지인소개'];
     const AGE_GROUPS = ['10~20', '20~30', '30~40', '40~50', '50~60', '70이상'];
     const VIP_OPTIONS = ['그린', '세이지', '자스민', '자스민블루', '자스민블랙'];
     const VIP_RANK = { '그린': 1, '세이지': 2, '자스민': 3, '자스민블루': 4, '자스민블랙': 5 };
@@ -828,16 +843,40 @@
     let fDotcomChoices = new Set();
     let fSmsOptOutChoices = new Set();
 
-    // 검색창 위 여행 기간 필터 상태
     let searchStartDate = '';
     let searchEndDate = '';
     let sCalBaseYear = new Date().getFullYear();
     let sCalBaseMonth = new Date().getMonth();
 
-    // 출,도착 관리 큰 달력 상태
-    let bigCalYear = new Date().getFullYear();
-    let bigCalMonth = new Date().getMonth();
-    let selectedScheduleDate = new Date().toISOString().slice(0, 10);
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysToIso(isoStr, days) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      const ry = dt.getFullYear();
+      const rm = String(dt.getMonth() + 1).padStart(2, '0');
+      const rd = String(dt.getDate()).padStart(2, '0');
+      return `${ry}-${rm}-${rd}`;
+    }
+
+    function diffDaysIso(fromIso, toIso) {
+      const [fy, fm, fd] = fromIso.split('-').map(Number);
+      const [ty, tm, td] = toIso.split('-').map(Number);
+      const utcFrom = Date.UTC(fy, fm - 1, fd);
+      const utcTo = Date.UTC(ty, tm - 1, td);
+      return Math.round((utcTo - utcFrom) / 86400000);
+    }
+
+    const initialTodayIso = getLocalTodayIso();
+    let bigCalYear = parseInt(initialTodayIso.slice(0, 4), 10);
+    let bigCalMonth = parseInt(initialTodayIso.slice(5, 7), 10) - 1;
+    let selectedScheduleDate = initialTodayIso;
 
     let formManager = '';
     let formContact = '';
@@ -848,7 +887,6 @@
     let formBrands = new Set();
     let formTrips = [];
 
-    // 등록/수정 모달 듀얼 달력 상태
     let calBaseYear = new Date().getFullYear();
     let calBaseMonth = new Date().getMonth();
     let pendingStartDate = '';
@@ -861,6 +899,24 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function getBrandBadgeClass(brand, isSelected = false) {
+      const b = (brand || '').trim();
+      const map = {
+        '세이브': isSelected ? 'bg-lime-600 text-white border-lime-600' : 'bg-lime-100 text-lime-800 border-lime-300',
+        '세이브 노옵션': isSelected ? 'bg-lime-600 text-white border-lime-600' : 'bg-lime-100 text-lime-800 border-lime-300',
+        '세이브 노쇼핑': isSelected ? 'bg-lime-600 text-white border-lime-600' : 'bg-lime-100 text-lime-800 border-lime-300',
+        '스탠다드': isSelected ? 'bg-purple-600 text-white border-purple-600' : 'bg-purple-100 text-purple-800 border-purple-300',
+        '프리미엄': isSelected ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-100 text-amber-800 border-amber-300',
+        '우리끼리': isSelected ? 'bg-red-600 text-white border-red-600' : 'bg-red-100 text-red-800 border-red-300',
+        '허니문': isSelected ? 'bg-pink-600 text-white border-pink-600' : 'bg-pink-100 text-pink-800 border-pink-300',
+        '크루즈': isSelected ? 'bg-sky-600 text-white border-sky-600' : 'bg-sky-100 text-sky-800 border-sky-300',
+        '골프': isSelected ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        '밍글링': isSelected ? 'bg-orange-600 text-white border-orange-600' : 'bg-orange-100 text-orange-800 border-orange-300'
+      };
+      if (map[b]) return map[b];
+      return isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-100 text-slate-700 border-slate-300';
     }
 
     function switchMainTab(tabName) {
@@ -1056,6 +1112,7 @@
       const firstDay = new Date(year, monthIdx, 1).getDay();
       const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
       const weekHeaders = ['일', '월', '화', '수', '목', '금', '토'];
+      const todayIso = getLocalTodayIso();
 
       let cellsHtml = '';
       for (let i = 0; i < firstDay; i++) {
@@ -1070,12 +1127,15 @@
         const isStart = startVal === iso;
         const isEnd = endVal === iso;
         const isInRange = startVal && endVal && iso > startVal && iso < endVal;
+        const isToday = todayIso === iso;
 
-        let cls = 'h-7 w-full rounded-lg text-[11px] font-medium transition flex items-center justify-center ';
+        let cls = 'h-7 w-full rounded-lg text-[11px] font-medium transition flex items-center justify-center relative ';
         if (isStart || isEnd) {
           cls += 'bg-blue-600 text-white font-bold shadow-sm';
         } else if (isInRange) {
           cls += 'bg-blue-100 text-blue-900 font-semibold';
+        } else if (isToday) {
+          cls += 'bg-rose-100 text-rose-800 font-extrabold ring-1 ring-rose-500';
         } else {
           const dow = (firstDay + d - 1) % 7;
           const colorCls = dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-700');
@@ -1100,7 +1160,6 @@
       `;
     }
 
-    // 검색창 위 여행 기간 달력 제어
     function toggleSearchCalendar(e) {
       if (e) e.stopPropagation();
       const pop = document.getElementById('search-calendar-popover');
@@ -1214,7 +1273,6 @@
       }
     }
 
-    // 출,도착 관리 큰 달력 렌더링
     function shiftBigScheduleMonth(delta) {
       bigCalMonth += delta;
       while (bigCalMonth < 0) {
@@ -1229,10 +1287,10 @@
     }
 
     function goBigScheduleToday() {
-      const now = new Date();
-      bigCalYear = now.getFullYear();
-      bigCalMonth = now.getMonth();
-      selectedScheduleDate = now.toISOString().slice(0, 10);
+      const todayIso = getLocalTodayIso();
+      bigCalYear = parseInt(todayIso.slice(0, 4), 10);
+      bigCalMonth = parseInt(todayIso.slice(5, 7), 10) - 1;
+      selectedScheduleDate = todayIso;
       renderBigScheduleCalendar();
     }
 
@@ -1271,6 +1329,7 @@
 
       titleEl.textContent = `${bigCalYear}년 ${bigCalMonth + 1}월`;
       const eventsMap = collectScheduleEventsByDate();
+      const todayIso = getLocalTodayIso();
 
       const firstDay = new Date(bigCalYear, bigCalMonth, 1).getDay();
       const daysInMonth = new Date(bigCalYear, bigCalMonth + 1, 0).getDate();
@@ -1292,9 +1351,12 @@
         const dStr = String(dayNum).padStart(2, '0');
         const iso = `${bigCalYear}-${mStr}-${dStr}`;
         const dayEvts = eventsMap.get(iso) || [];
+        const isToday = iso === todayIso;
         const isSelected = selectedScheduleDate === iso;
         const dow = idx % 7;
-        const dayColor = dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-800');
+        const dayColor = isToday
+          ? 'text-rose-700'
+          : (dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-800'));
 
         const chipsHtml = dayEvts.slice(0, 4).map(ev => {
           const isDep = ev.type === '출발';
@@ -1315,13 +1377,18 @@
           ? `<div class="text-[10px] font-bold text-slate-500 px-1">+${dayEvts.length - 4}건 더보기</div>`
           : '';
 
+        const cellStateCls = isSelected
+          ? 'bg-blue-50/90 ring-2 ring-inset ring-blue-500'
+          : (isToday ? 'bg-rose-50/70 ring-2 ring-inset ring-rose-400' : 'hover:bg-slate-50');
+
         cellsHtml += `
           <div onclick="selectScheduleDay('${iso}')"
-            class="min-h-[112px] p-1.5 ${borderRight} ${borderBottom} cursor-pointer transition flex flex-col gap-1 ${
-              isSelected ? 'bg-blue-50/80 ring-2 ring-inset ring-blue-500' : 'hover:bg-slate-50'
-            }">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold ${dayColor}">${dayNum}</span>
+            class="min-h-[112px] p-1.5 ${borderRight} ${borderBottom} cursor-pointer transition flex flex-col gap-1 ${cellStateCls}">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-extrabold ${dayColor}">${dayNum}</span>
+                ${isToday ? '<span class="px-1.5 py-0.2 rounded bg-rose-600 text-white text-[9px] font-extrabold">오늘</span>' : ''}
+              </div>
               ${dayEvts.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${dayEvts.length}건</span>` : ''}
             </div>
             <div class="space-y-1 overflow-hidden">
@@ -1334,6 +1401,7 @@
 
       gridEl.innerHTML = cellsHtml;
       renderSelectedDayScheduleDetail(eventsMap);
+      renderImminentDepartures();
     }
 
     function renderSelectedDayScheduleDetail(eventsMap) {
@@ -1342,8 +1410,10 @@
       const listEl = document.getElementById('selected-day-schedule-list');
       if (!titleEl || !countEl || !listEl) return;
 
+      const todayIso = getLocalTodayIso();
+      const todayTag = selectedScheduleDate === todayIso ? ' (오늘)' : '';
       const evts = eventsMap.get(selectedScheduleDate) || [];
-      titleEl.textContent = `${selectedScheduleDate} 출발·도착 내역`;
+      titleEl.textContent = `${selectedScheduleDate}${todayTag} 출발·도착 내역`;
       countEl.textContent = `총 ${evts.length}건`;
 
       if (evts.length === 0) {
@@ -1365,7 +1435,11 @@
               ${ev.customer.manager_name ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">담당: ${escapeHtml(ev.customer.manager_name)}</span>` : ''}
             </div>
             <div class="text-right">
-              <div class="font-bold text-slate-800">${escapeHtml(ev.trip.region) || '-'}${ev.trip.agency ? ` · ${escapeHtml(ev.trip.agency)}` : ''}</div>
+              <div class="font-bold text-slate-800">
+                ${escapeHtml(ev.trip.region) || '-'}
+                ${ev.trip.brand ? `<span class="ml-1 px-1.5 py-0.5 rounded border text-[10px] font-bold ${getBrandBadgeClass(ev.trip.brand)}">${escapeHtml(ev.trip.brand)}</span>` : ''}
+                ${ev.trip.agency ? ` · ${escapeHtml(ev.trip.agency)}` : ''}
+              </div>
               ${rangeTxt ? `<div class="text-[11px] text-slate-400">${escapeHtml(rangeTxt)}</div>` : ''}
             </div>
           </div>
@@ -1373,7 +1447,75 @@
       }).join('');
     }
 
-    // 등록/수정 모달 듀얼 달력 제어
+    function renderImminentDepartures() {
+      const listEl = document.getElementById('imminent-departure-list');
+      const countEl = document.getElementById('imminent-departure-count');
+      const rangeEl = document.getElementById('imminent-range-label');
+      if (!listEl || !countEl || !rangeEl) return;
+
+      const todayIso = getLocalTodayIso();
+      const maxIso = addDaysToIso(todayIso, 14);
+      const mgrFilter = document.getElementById('schedule-manager-filter')?.value || '';
+
+      rangeEl.textContent = `${todayIso} ~ ${maxIso}`;
+
+      const items = [];
+      customers.forEach(c => {
+        if (mgrFilter && c.manager_name !== mgrFilter) return;
+        (c.trips || []).forEach(t => {
+          const dep = t.start_date || t.date || '';
+          if (dep && dep >= todayIso && dep <= maxIso) {
+            const dDay = diffDaysIso(todayIso, dep);
+            items.push({
+              depDate: dep,
+              dDay,
+              customer: c,
+              trip: t
+            });
+          }
+        });
+      });
+
+      items.sort((a, b) => {
+        if (a.depDate !== b.depDate) return a.depDate.localeCompare(b.depDate);
+        return (a.customer.name || '').localeCompare(b.customer.name || '', 'ko');
+      });
+
+      countEl.textContent = `${items.length}건`;
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="text-slate-400 py-4 text-center border border-dashed border-slate-200 rounded-xl">오늘 기준 14일 이내 출발 예정 예약건이 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const dLabel = item.dDay === 0 ? '오늘 출발' : `D-${item.dDay}`;
+        const dBadgeCls = item.dDay <= 3
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : 'bg-blue-100 text-blue-800 border-blue-200';
+        const rangeTxt = formatTripDateRange(item.trip);
+
+        return `
+          <div onclick="openDetailModal(${item.customer.id})"
+            class="bg-slate-50/70 hover:bg-blue-50/60 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer transition">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full border font-extrabold text-[11px] ${dBadgeCls}">${dLabel}</span>
+              <span class="font-bold text-slate-900">${escapeHtml(item.depDate)}</span>
+              <span class="font-bold text-slate-800">${escapeHtml(item.customer.name)}</span>
+              <span class="text-slate-500">${escapeHtml(item.customer.phone)}</span>
+              ${item.customer.manager_name ? `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-semibold text-[10px]">담당: ${escapeHtml(item.customer.manager_name)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-slate-800">${escapeHtml(item.trip.region) || '-'}</span>
+              ${item.trip.brand ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${getBrandBadgeClass(item.trip.brand)}">${escapeHtml(item.trip.brand)}</span>` : ''}
+              ${item.trip.agency ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold text-[10px]">${escapeHtml(item.trip.agency)}</span>` : ''}
+              ${rangeTxt ? `<span class="text-[11px] text-slate-500">(${escapeHtml(rangeTxt)})</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function toggleDualCalendar(e) {
       if (e) e.stopPropagation();
       const pop = document.getElementById('dual-calendar-popover');
@@ -1593,7 +1735,7 @@
         if (trips.length === 0 && (c.destinations || c.last_travel_date)) {
           trips = [normalizeTripItem({ region: c.destinations || '-', date: c.last_travel_date || '', brand: '', agency: defaultAgency })];
         }
-        const brandList = (c.preferred_styles || '').split(',').map(s => s.trim()).filter(b => b && b !== '허니문');
+        const brandList = (c.preferred_styles || '').split(',').map(s => s.trim()).filter(Boolean);
 
         return {
           ...c,
@@ -2022,7 +2164,7 @@
           ? `지인소개 (${escapeHtml(c.referrer_name)})`
           : (escapeHtml(c.contact_channel) || '-');
         const dotcomBadge = c.is_dotcom
-          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px]">닷컴</span>`
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px]">닷컴손님</span>`
           : '';
         const optOutBadge = c.sms_opt_out
           ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">문자거부</span>`
@@ -2077,9 +2219,9 @@
             </td>
             <td class="py-3 px-3 text-slate-600">
               ${lastTrip ? `
-                <div class="font-semibold text-slate-800">
-                  ${escapeHtml(lastTrip.region)}
-                  ${lastTrip.brand ? `<span class="text-[11px] text-blue-600">[${escapeHtml(lastTrip.brand)}]</span>` : ''}
+                <div class="font-semibold text-slate-800 flex items-center flex-wrap gap-1">
+                  <span>${escapeHtml(lastTrip.region)}</span>
+                  ${lastTrip.brand ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${getBrandBadgeClass(lastTrip.brand)}">${escapeHtml(lastTrip.brand)}</span>` : ''}
                   ${lastTrip.agency ? `<span class="text-[11px] text-indigo-700 font-semibold">·${escapeHtml(lastTrip.agency)}</span>` : ''}
                   ${extraTrips}
                 </div>
@@ -2107,7 +2249,7 @@
                   class="font-bold text-base text-slate-900 hover:text-blue-700 underline decoration-slate-300">
                   ${escapeHtml(c.name)}
                 </button>
-                ${c.is_dotcom ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-teal-100 text-teal-800 font-bold">닷컴</span>' : ''}
+                ${c.is_dotcom ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-teal-100 text-teal-800 font-bold">닷컴손님</span>' : ''}
                 ${c.sms_opt_out ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-700 font-bold">문자거부</span>' : ''}
                 <span class="text-xs text-slate-500">${formatBirthAndAge(c)}</span>
                 ${c.dept_vip ? `<span class="px-2 py-0.5 text-[11px] rounded bg-purple-100 text-purple-800 font-bold">${escapeHtml(c.dept_vip)}</span>` : ''}
@@ -2121,8 +2263,11 @@
               ${c.contact_channel ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.contact_channel)}</span>` : ''}
             </div>
             ${teamText ? `<div class="text-xs font-bold text-indigo-900">팀: ${escapeHtml(teamText)}</div>` : ''}
-            <div class="text-xs text-slate-600">
-              여행지 정보: <b>${lastTrip ? `${escapeHtml(lastTrip.region)}${lastTrip.brand ? ` [${escapeHtml(lastTrip.brand)}]` : ''}${lastTrip.agency ? ` · ${escapeHtml(lastTrip.agency)}` : ''}${lastTripRange ? ` (${escapeHtml(lastTripRange)})` : ''}` : '-'}</b>
+            <div class="text-xs text-slate-600 flex items-center flex-wrap gap-1">
+              <span>여행지 정보: <b>${lastTrip ? escapeHtml(lastTrip.region) : '-'}</b></span>
+              ${lastTrip && lastTrip.brand ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${getBrandBadgeClass(lastTrip.brand)}">${escapeHtml(lastTrip.brand)}</span>` : ''}
+              ${lastTrip && lastTrip.agency ? `<b>· ${escapeHtml(lastTrip.agency)}</b>` : ''}
+              ${lastTripRange ? `<span>(${escapeHtml(lastTripRange)})</span>` : ''}
             </div>
           </div>
         `;
@@ -2231,15 +2376,15 @@
         : '<span class="text-slate-400">미가입</span>';
 
       document.getElementById('d-dotcom').innerHTML = c.is_dotcom
-        ? '<span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">닷컴손님 (O)</span>'
-        : '<span class="text-slate-400">일반손님</span>';
+        ? '<span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">닷컴손님</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">일반손님</span>';
 
       document.getElementById('d-sms-optout').innerHTML = c.sms_opt_out
         ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">거부</span>'
         : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">동의</span>';
 
       document.getElementById('d-styles').innerHTML = c.brandList.length
-        ? c.brandList.map(b => `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">${escapeHtml(b)}</span>`).join('')
+        ? c.brandList.map(b => `<span class="px-2 py-0.5 rounded border font-bold ${getBrandBadgeClass(b)}">${escapeHtml(b)}</span>`).join('')
         : '<span class="text-slate-400">-</span>';
 
       document.getElementById('d-visit-count').textContent = `${c.visit_count || 1}회`;
@@ -2252,7 +2397,7 @@
             <tr>
               <td class="py-2 px-2.5 text-slate-600">${escapeHtml(formatTripDateRange(t)) || '-'}</td>
               <td class="py-2 px-2.5 font-bold text-slate-800">${escapeHtml(t.region) || '-'}</td>
-              <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">${escapeHtml(t.brand) || '-'}</span></td>
+              <td class="py-2 px-2.5">${t.brand ? `<span class="px-2 py-0.5 rounded border font-bold ${getBrandBadgeClass(t.brand)}">${escapeHtml(t.brand)}</span>` : '-'}</td>
               <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold">${escapeHtml(t.agency) || '-'}</span></td>
             </tr>
           `).join('')
@@ -2344,9 +2489,9 @@
         const active = formBrands.has(br);
         return `
           <button type="button" onclick="toggleSetItem(formBrands, '${br}')"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-              active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 hover:bg-slate-100'
-            }">${active ? '✓ ' : '+ '}${br}</button>
+            class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${getBrandBadgeClass(br, active)}">
+            ${active ? '✓ ' : '+ '}${br}
+          </button>
         `;
       }).join('');
     }
@@ -2449,7 +2594,7 @@
           <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border text-xs">
             <div class="flex items-center flex-wrap gap-1.5">
               <span class="font-bold text-slate-800">${escapeHtml(t.region) || '-'}</span>
-              ${t.brand ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${escapeHtml(t.brand)}</span>` : ''}
+              ${t.brand ? `<span class="px-1.5 py-0.5 rounded border font-bold ${getBrandBadgeClass(t.brand)}">${escapeHtml(t.brand)}</span>` : ''}
               ${t.agency ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold">${escapeHtml(t.agency)}</span>` : ''}
               ${rangeText ? `<span class="text-slate-600 font-medium">(${escapeHtml(rangeText)})</span>` : ''}
             </div>
@@ -2582,7 +2727,7 @@
         if (exactMatch) linkedRefId = exactMatch.id;
       }
 
-      const cleanBrands = [...formBrands].filter(b => b && b !== '허니문');
+      const cleanBrands = [...formBrands].filter(Boolean);
       const teamNameVal = normalizeTeamName(document.getElementById('f-team-name').value);
       const teamRoleVal = document.getElementById('f-team-role').value.trim() || null;
 
@@ -2662,7 +2807,7 @@
         '성함', '생년월일', '연락처', '담당자', '팀명', '직책', '팀구성',
         '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입',
         '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수',
-        '여행지역', '출발일', '도착일', '브랜드', '여행사', '메모', '닷컴손님', '문자거부'
+        '여행지역', '출발일', '도착일', '브랜드', '여행사', '메모', '유형', '문자'
       ];
 
       const dataRows = exportList.map(c => {
@@ -2688,8 +2833,8 @@
           lt.brand || '',
           lt.agency || '',
           c.memo || '',
-          c.is_dotcom ? 'Y' : 'N',
-          c.sms_opt_out ? 'Y' : 'N'
+          c.is_dotcom ? '닷컴손님' : '일반손님',
+          c.sms_opt_out ? '거부' : '동의'
         ];
       });
 
@@ -2716,11 +2861,11 @@
         '성함', '생년월일', '연락처', '담당자', '팀명', '직책', '팀구성',
         '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입',
         '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수',
-        '여행지역', '출발일', '도착일', '브랜드', '여행사', '메모', '닷컴손님', '문자거부'
+        '여행지역', '출발일', '도착일', '브랜드', '여행사', '메모', '유형', '문자'
       ];
       const rows = [
-        ['박혜진', '720514', '010-1234-5678', '김선우', '박혜진님팀', '회장님', '모임', '워크인', '', '자스민블루', 'Y', '우리끼리, 밍글링', 3, 2, '서유럽', '2026-10-15', '2026-10-22', '밍글링', '하나투어', '', 'N', 'N'],
-        ['이영희@', '831102', '010-9876-5432', '김선동', '이영희님팀', '총무님', '가족', '네이버', '', '세이지', 'Y', '크루즈, 프리미엄', 1, 0, '이탈리아, 프랑스', '2026-11-20', '2026-11-27', '크루즈', '한진관광', '', 'Y', 'Y']
+        ['박혜진', '720514', '010-1234-5678', '김선우', '박혜진님팀', '회장님', '모임', '워크인', '', '자스민블루', 'Y', '우리끼리, 밍글링', 3, 2, '서유럽', '2026-10-15', '2026-10-22', '밍글링', '하나투어', '', '일반손님', '동의'],
+        ['이영희@', '831102', '010-9876-5432', '김선동', '이영희님팀', '총무님', '가족', '네이버 블로그', '', '세이지', 'Y', '크루즈, 프리미엄', 1, 0, '이탈리아, 프랑스', '2026-11-20', '2026-11-27', '크루즈', '한진관광', '', '닷컴손님', '거부']
       ];
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
@@ -2782,19 +2927,20 @@
       const brand = getVal('브랜드', 'brand');
       const agency = getVal('여행사', '선호여행사', 'used_agencies');
       const memoVal = getVal('메모', 'memo');
-      const dotcomRaw = getVal('닷컴손님', 'is_dotcom');
-      const optOutRaw = getVal('문자거부', '문자', '거부유무', 'sms_opt_out');
+      const dotcomRaw = getVal('유형', '닷컴손님', 'is_dotcom');
+      const optOutRaw = getVal('문자', '문자거부', '거부유무', 'sms_opt_out');
 
       const cleanStyleList = (styleRaw || '')
         .split(',')
         .map(s => s.trim())
-        .filter(b => b && b !== '허니문');
+        .filter(Boolean);
 
       const trips = (region || startDate || endDate || agency)
         ? [normalizeTripItem({ region, start_date: startDate, end_date: endDate, brand, agency })]
         : [];
 
-      const dotcomFlag = isYes(dotcomRaw) || name.includes('@');
+      const isDotcomVal = ['닷컴손님', '닷컴', 'Y', 'y', '예', 'O', 'o', 'TRUE', 'true', '1'].includes(String(dotcomRaw || '').trim());
+      const dotcomFlag = isDotcomVal || name.includes('@');
       const optOutFlag = isYes(optOutRaw);
 
       return {
