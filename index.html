@@ -39,7 +39,7 @@
   <!-- 메인 앱 화면 -->
   <div id="app-screen" class="hidden max-w-[1440px] mx-auto p-3 md:p-5">
     <!-- 상단 헤더 -->
-    <header class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl md:text-2xl font-bold text-slate-900">여행사 고객관리 CRM</h1>
         <p class="text-xs text-slate-500 mt-0.5" id="user-email-display"></p>
@@ -60,263 +60,333 @@
       </div>
     </header>
 
-    <!-- 상단 요약 카드 -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">전체 등록 고객</p>
-        <p class="text-xl font-bold text-slate-900 mt-0.5" id="stat-total">0명</p>
+    <!-- 탭 전환 바 (고객관리 / 출,도착 관리) -->
+    <nav class="flex items-center gap-2 mb-4">
+      <button type="button" id="tab-btn-customers" onclick="switchMainTab('customers')"
+        class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow-sm transition">
+        고객관리
+      </button>
+      <button type="button" id="tab-btn-schedule" onclick="switchMainTab('schedule')"
+        class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+        출,도착 관리
+      </button>
+    </nav>
+
+    <!-- 탭 1: 고객관리 -->
+    <div id="tab-panel-customers" class="space-y-4">
+      <!-- 상단 요약 카드 -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">전체 등록 고객</p>
+          <p class="text-xl font-bold text-slate-900 mt-0.5" id="stat-total">0명</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">백화점 VIP 고객</p>
+          <p class="text-xl font-bold text-purple-700 mt-0.5" id="stat-vip">0명</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">대리점 재이용 (2회↑)</p>
+          <p class="text-xl font-bold text-amber-600 mt-0.5" id="stat-repeat">0명</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">닷컴손님</p>
+          <p class="text-xl font-bold text-teal-700 mt-0.5" id="stat-dotcom">0명</p>
+        </div>
       </div>
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">백화점 VIP 고객</p>
-        <p class="text-xl font-bold text-purple-700 mt-0.5" id="stat-vip">0명</p>
-      </div>
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">대리점 재이용 (2회↑)</p>
-        <p class="text-xl font-bold text-amber-600 mt-0.5" id="stat-repeat">0명</p>
-      </div>
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">닷컴손님</p>
-        <p class="text-xl font-bold text-teal-700 mt-0.5" id="stat-dotcom">0명</p>
+
+      <!-- 왼쪽 상세조건 사이드바 + 오른쪽 검색/목록 영역 -->
+      <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 items-start">
+        <!-- 왼쪽 상세조건 패널 (담당자 최상단 배치) -->
+        <aside class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3 text-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-xs font-bold text-slate-800">상세조건</h2>
+              <span id="active-filter-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">0</span>
+            </div>
+            <button type="button" id="reset-all-btn" onclick="resetFilters()"
+              class="hidden text-[11px] font-semibold text-rose-600 hover:underline">
+              초기화
+            </button>
+          </div>
+
+          <!-- 0. 담당자 (최상단) -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">담당자</label>
+            <div id="filter-manager-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 1. 팀구성 -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">팀구성</label>
+            <div id="filter-team-type-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 2. 선호 여행 브랜드 -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">선호 여행 브랜드</label>
+            <div id="filter-brand-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 3. 문자 발송 횟수 (0 / 1~2 / 3~5 / 6회이상) -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">문자 발송 횟수</label>
+            <div id="filter-sms-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 4. 방문경로 -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">방문경로</label>
+            <div id="filter-contact-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 5. 연령대 -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">연령대</label>
+            <div id="filter-age-group-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 6. 백화점VIP -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">백화점VIP</label>
+            <div id="filter-vip-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 7. 선호여행사 -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">선호여행사</label>
+            <div id="filter-agency-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 8. 닷컴손님 -->
+          <div class="pb-2.5 border-b border-slate-100">
+            <label class="block font-bold text-slate-700 mb-1.5">닷컴손님</label>
+            <div id="filter-dotcom-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- 9. 문자거부 (동의 / 거부) -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">문자거부</label>
+            <div id="filter-sms-optout-checks" class="flex flex-wrap gap-1"></div>
+          </div>
+        </aside>
+
+        <!-- 오른쪽 달력 조건검색 + 검색바 + 목록 -->
+        <main class="space-y-3 min-w-0">
+          <!-- 검색창 위 여행 기간 달력 조건검색 -->
+          <section id="search-calendar-wrap" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-700">여행 기간 검색</span>
+                <button type="button" id="search-range-btn" onclick="toggleSearchCalendar(event)"
+                  class="px-3 py-1.5 border border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 font-medium text-slate-700">
+                  <span id="search-range-display" class="text-slate-500">출발일 ~ 도착일 기간 선택</span>
+                  <span class="text-sm leading-none">📅</span>
+                </button>
+                <button type="button" id="search-range-clear" onclick="clearSearchCalendar(event)"
+                  class="hidden px-2.5 py-1 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg">
+                  기간 해제
+                </button>
+              </div>
+              <span id="search-range-status" class="text-[11px] text-slate-400">달력을 눌러 기간을 지정하세요</span>
+            </div>
+
+            <!-- 검색창 위 듀얼 달력 팝오버 -->
+            <div id="search-calendar-popover" onclick="event.stopPropagation()"
+              class="hidden mt-2 p-3.5 bg-white border border-slate-300 rounded-2xl shadow-xl z-40 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
+                <div class="flex items-center gap-2">
+                  <span id="s-cal-step-hint" class="font-bold text-blue-700">출발일을 클릭하세요</span>
+                  <span id="s-cal-selected-preview" class="text-[11px] text-slate-500"></span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="shiftSearchCalendarMonths(-1)"
+                    class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">‹ 이전달</button>
+                  <button type="button" onclick="shiftSearchCalendarMonths(1)"
+                    class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">다음달 ›</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div id="s-cal-pane-left" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
+                <div id="s-cal-pane-right" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                <button type="button" onclick="clearSearchCalendar(event)"
+                  class="px-2.5 py-1 text-slate-500 hover:text-red-600 font-medium">기간 초기화</button>
+                <button type="button" onclick="closeSearchCalendar()"
+                  class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">확인</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 검색창 (성함, 연락처, 팀명) -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-2">
+            <input id="search-input" type="text"
+              placeholder="성함, 연락처, 팀명 검색"
+              oninput="resetPageAndRender()"
+              class="w-full px-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="clear-search-btn" onclick="clearSearchInput()"
+              class="hidden shrink-0 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">
+              지우기
+            </button>
+          </section>
+
+          <!-- 조회 결과 상단 바 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-slate-800">조회 결과 <span id="filtered-count" class="text-blue-600">0</span>명</span>
+              <button id="btn-copy-contacts" onclick="copyFilteredContacts()" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">
+                연락처 일괄복사
+              </button>
+
+              <div id="selection-toolbar" class="hidden flex-wrap items-center gap-1.5 pl-2 border-l border-slate-200">
+                <span id="selected-count-label" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">0명 선택됨</span>
+                <button type="button" id="btn-select-all-filtered" onclick="selectAllFiltered()"
+                  class="hidden px-2.5 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">
+                  조회된 전체 모두 선택
+                </button>
+                <button type="button" onclick="clearSelection()"
+                  class="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-medium">
+                  선택 해제
+                </button>
+                <button type="button" id="btn-bulk-delete" onclick="deleteSelectedCustomers()"
+                  class="px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold shadow-sm">
+                  선택 삭제
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="hidden md:inline text-xs text-slate-400">성함 클릭 시 전체 정보 보기 · 표 제목 클릭 시 정렬 전환</span>
+              <select id="page-size" onchange="resetPageAndRender()"
+                class="px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs bg-white">
+                <option value="50">50명씩</option>
+                <option value="100">100명씩</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 모바일용 전체선택 및 정렬 버튼 줄 -->
+          <div class="md:hidden flex flex-wrap items-center gap-1.5 px-0.5">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer">
+              <input id="mobile-select-all" type="checkbox" onchange="toggleSelectCurrentPage(this.checked)" class="w-3.5 h-3.5 rounded text-blue-600" />
+              <span>현재 페이지 전체선택</span>
+            </label>
+            <div id="mobile-sort-bar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 데스크탑 전용 클릭 정렬 표 -->
+          <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
+                    <th class="py-3 pl-3.5 pr-2 w-10 text-center">
+                      <input id="select-all-checkbox" type="checkbox" title="현재 페이지 전체 선택"
+                        onchange="toggleSelectCurrentPage(this.checked)"
+                        class="w-4 h-4 rounded text-blue-600 cursor-pointer align-middle" />
+                    </th>
+                    <th onclick="toggleColumnSort('name')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      성함 <span id="th-sort-name" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('birth')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      생년월일(나이) <span id="th-sort-birth" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('phone')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      연락처 <span id="th-sort-phone" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('manager')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      담당자 <span id="th-sort-manager" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('team')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      팀명 · 직책 · 구성 <span id="th-sort-team" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('contact')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      방문경로 <span id="th-sort-contact" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('vip')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      백화점VIP <span id="th-sort-vip" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('visit')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      대리점 이용 횟수 <span id="th-sort-visit" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('sms')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      문자 발송 횟수 <span id="th-sort-sms" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                    <th onclick="toggleColumnSort('travel')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
+                      여행지 정보 <span id="th-sort-travel" class="text-slate-400 ml-0.5">⇅</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="customer-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 모바일 전용 카드 리스트 -->
+          <div id="customer-mobile-list" class="md:hidden space-y-2.5"></div>
+
+          <!-- 페이지 이동 -->
+          <div id="pagination" class="flex items-center justify-center gap-2 pt-2 pb-6"></div>
+        </main>
       </div>
     </div>
 
-    <!-- 왼쪽 상세조건 사이드바 + 오른쪽 검색/목록 영역 -->
-    <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 items-start">
-      <!-- 왼쪽 상세조건 패널 (지정 순서 반영) -->
-      <aside class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3 text-xs">
-        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-          <div class="flex items-center gap-1.5">
-            <h2 class="text-xs font-bold text-slate-800">상세조건</h2>
-            <span id="active-filter-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">0</span>
-          </div>
-          <button type="button" id="reset-all-btn" onclick="resetFilters()"
-            class="hidden text-[11px] font-semibold text-rose-600 hover:underline">
-            초기화
-          </button>
-        </div>
-
-        <!-- 1. 팀구성 -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">팀구성</label>
-          <div id="filter-team-type-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 2. 선호 여행 브랜드 -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">선호 여행 브랜드</label>
-          <div id="filter-brand-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 3. 문자 발송 예약 횟수 -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">문자 발송 예약 횟수</label>
-          <div id="filter-sms-checks" class="flex flex-wrap gap-1 mb-2"></div>
-          <div class="flex items-center gap-1">
-            <input id="custom-sms-input" type="number" min="0" placeholder="직접입력"
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomSmsFilter(); }"
-              class="w-full min-w-0 px-2 py-1 border border-slate-300 rounded-lg bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button type="button" onclick="addCustomSmsFilter()"
-              class="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
-              추가
-            </button>
-          </div>
-        </div>
-
-        <!-- 4. 방문경로 -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">방문경로</label>
-          <div id="filter-contact-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 5. 연령대 -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">연령대</label>
-          <div id="filter-age-group-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 6. 백화점VIP -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">백화점VIP</label>
-          <div id="filter-vip-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 7. 선호여행사 -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">선호여행사</label>
-          <div id="filter-agency-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 8. 닷컴손님 (일반손님 / 닷컴손님) -->
-        <div class="pb-2.5 border-b border-slate-100">
-          <label class="block font-bold text-slate-700 mb-1.5">닷컴손님</label>
-          <div id="filter-dotcom-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-
-        <!-- 9. 문자거부 (거부 안 함 / 문자거부) -->
-        <div>
-          <label class="block font-bold text-slate-700 mb-1.5">문자거부</label>
-          <div id="filter-sms-optout-checks" class="flex flex-wrap gap-1"></div>
-        </div>
-      </aside>
-
-      <!-- 오른쪽 달력 조건검색 + 검색바 + 목록 -->
-      <main class="space-y-3 min-w-0">
-        <!-- 검색창 위 여행 기간 달력 조건검색 -->
-        <section id="search-calendar-wrap" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm relative">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-700">여행 기간 조건검색</span>
-              <button type="button" id="search-range-btn" onclick="toggleSearchCalendar(event)"
-                class="px-3 py-1.5 border border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 font-medium text-slate-700">
-                <span id="search-range-display" class="text-slate-500">출발일 ~ 도착일 기간 선택</span>
-                <span class="text-sm leading-none">📅</span>
-              </button>
-              <button type="button" id="search-range-clear" onclick="clearSearchCalendar(event)"
-                class="hidden px-2.5 py-1 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg">
-                기간 해제
-              </button>
-            </div>
-            <span id="search-range-status" class="text-[11px] text-slate-400">달력을 눌러 기간을 선택하세요</span>
-          </div>
-
-          <!-- 검색창 위 듀얼 달력 팝오버 -->
-          <div id="search-calendar-popover" onclick="event.stopPropagation()"
-            class="hidden mt-2 p-3.5 bg-white border border-slate-300 rounded-2xl shadow-xl z-40 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
-              <div class="flex items-center gap-2">
-                <span id="s-cal-step-hint" class="font-bold text-blue-700">출발일을 클릭하세요</span>
-                <span id="s-cal-selected-preview" class="text-[11px] text-slate-500"></span>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="shiftSearchCalendarMonths(-1)"
-                  class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">‹ 이전달</button>
-                <button type="button" onclick="shiftSearchCalendarMonths(1)"
-                  class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">다음달 ›</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div id="s-cal-pane-left" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
-              <div id="s-cal-pane-right" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-              <button type="button" onclick="clearSearchCalendar(event)"
-                class="px-2.5 py-1 text-slate-500 hover:text-red-600 font-medium">기간 초기화</button>
-              <button type="button" onclick="closeSearchCalendar()"
-                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">확인</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- 검색창 (성함, 연락처, 팀명) -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-2">
-          <input id="search-input" type="text"
-            placeholder="성함, 연락처, 팀명 검색"
-            oninput="resetPageAndRender()"
-            class="w-full px-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <button type="button" id="clear-search-btn" onclick="clearSearchInput()"
-            class="hidden shrink-0 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">
-            지우기
-          </button>
-        </section>
-
-        <!-- 조회 결과 상단 바 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sm font-bold text-slate-800">조회 결과 <span id="filtered-count" class="text-blue-600">0</span>명</span>
-            <button id="btn-copy-contacts" onclick="copyFilteredContacts()" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">
-              연락처 일괄복사
-            </button>
-
-            <div id="selection-toolbar" class="hidden flex-wrap items-center gap-1.5 pl-2 border-l border-slate-200">
-              <span id="selected-count-label" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">0명 선택됨</span>
-              <button type="button" id="btn-select-all-filtered" onclick="selectAllFiltered()"
-                class="hidden px-2.5 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">
-                조회된 전체 모두 선택
-              </button>
-              <button type="button" onclick="clearSelection()"
-                class="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-medium">
-                선택 해제
-              </button>
-              <button type="button" id="btn-bulk-delete" onclick="deleteSelectedCustomers()"
-                class="px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold shadow-sm">
-                선택 삭제
-              </button>
-            </div>
+    <!-- 탭 2: 출,도착 관리 (큰 달력) -->
+    <section id="tab-panel-schedule" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base md:text-lg font-bold text-slate-900">출,도착 일정 달력</h2>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">출발 표시</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">도착 표시</span>
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="hidden md:inline text-xs text-slate-400">성함 클릭 시 전체 정보 보기 · 표 제목 클릭 시 정렬 전환</span>
-            <select id="page-size" onchange="resetPageAndRender()"
-              class="px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs bg-white">
-              <option value="50">50명씩</option>
-              <option value="100">100명씩</option>
+            <select id="schedule-manager-filter" onchange="renderBigScheduleCalendar()"
+              class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold bg-white">
+              <option value="">전체 담당자</option>
+              <option value="김선우">김선우</option>
+              <option value="김선동">김선동</option>
             </select>
+            <button type="button" onclick="shiftBigScheduleMonth(-1)"
+              class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">‹ 이전달</button>
+            <button type="button" onclick="goBigScheduleToday()"
+              class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">이번달</button>
+            <button type="button" onclick="shiftBigScheduleMonth(1)"
+              class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">다음달 ›</button>
           </div>
         </div>
 
-        <!-- 모바일용 전체선택 및 정렬 버튼 줄 -->
-        <div class="md:hidden flex flex-wrap items-center gap-1.5 px-0.5">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer">
-            <input id="mobile-select-all" type="checkbox" onchange="toggleSelectCurrentPage(this.checked)" class="w-3.5 h-3.5 rounded text-blue-600" />
-            <span>현재 페이지 전체선택</span>
-          </label>
-          <div id="mobile-sort-bar" class="flex flex-wrap gap-1.5"></div>
-        </div>
+        <div id="big-schedule-month-title" class="text-center text-base font-extrabold text-slate-800"></div>
 
-        <!-- 데스크탑 전용 클릭 정렬 표 -->
-        <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
-                  <th class="py-3 pl-3.5 pr-2 w-10 text-center">
-                    <input id="select-all-checkbox" type="checkbox" title="현재 페이지 전체 선택"
-                      onchange="toggleSelectCurrentPage(this.checked)"
-                      class="w-4 h-4 rounded text-blue-600 cursor-pointer align-middle" />
-                  </th>
-                  <th onclick="toggleColumnSort('name')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    성함 <span id="th-sort-name" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('birth')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    생년월일(나이) <span id="th-sort-birth" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('phone')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    연락처 <span id="th-sort-phone" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('team')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    팀명 · 직책 · 구성 <span id="th-sort-team" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('contact')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    방문경로 <span id="th-sort-contact" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('vip')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    백화점VIP <span id="th-sort-vip" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('visit')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    대리점 이용 횟수 <span id="th-sort-visit" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('sms')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    문자 발송 예약 횟수 <span id="th-sort-sms" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                  <th onclick="toggleColumnSort('travel')" class="py-3 px-3 cursor-pointer hover:bg-slate-100 select-none whitespace-nowrap">
-                    여행지 정보 <span id="th-sort-travel" class="text-slate-400 ml-0.5">⇅</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody id="customer-table-body" class="divide-y divide-slate-100"></tbody>
-            </table>
+        <!-- 큰 7열 월간 달력 -->
+        <div class="overflow-x-auto">
+          <div class="min-w-[780px]">
+            <div class="grid grid-cols-7 bg-slate-50 border border-slate-200 rounded-t-xl text-center text-xs font-bold">
+              <div class="py-2.5 text-rose-600 border-r border-slate-200">일</div>
+              <div class="py-2.5 text-slate-700 border-r border-slate-200">월</div>
+              <div class="py-2.5 text-slate-700 border-r border-slate-200">화</div>
+              <div class="py-2.5 text-slate-700 border-r border-slate-200">수</div>
+              <div class="py-2.5 text-slate-700 border-r border-slate-200">목</div>
+              <div class="py-2.5 text-slate-700 border-r border-slate-200">금</div>
+              <div class="py-2.5 text-blue-600">토</div>
+            </div>
+            <div id="big-schedule-grid" class="grid grid-cols-7 border-l border-r border-b border-slate-200 rounded-b-xl bg-white"></div>
           </div>
         </div>
 
-        <!-- 모바일 전용 카드 리스트 -->
-        <div id="customer-mobile-list" class="md:hidden space-y-2.5"></div>
-
-        <!-- 페이지 이동 -->
-        <div id="pagination" class="flex items-center justify-center gap-2 pt-2 pb-6"></div>
-      </main>
-    </div>
+        <!-- 선택한 날짜 상세 출,도착 명단 -->
+        <div id="selected-day-schedule-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 id="selected-day-schedule-title" class="text-sm font-bold text-slate-800">날짜를 클릭하면 해당 일자 출발·도착 고객이 표시됩니다</h3>
+            <span id="selected-day-schedule-count" class="text-xs font-semibold text-blue-700"></span>
+          </div>
+          <div id="selected-day-schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- 1. 회원정보 상세 보기 모달 -->
@@ -345,6 +415,11 @@
             <span class="text-slate-400 block mb-0.5">연락처</span>
             <span id="d-phone" class="text-sm font-bold text-blue-600"></span>
           </div>
+        </div>
+
+        <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-600">담당자</span>
+          <span id="d-manager" class="font-bold text-slate-900"></span>
         </div>
 
         <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -378,7 +453,7 @@
         </div>
 
         <div class="p-3.5 flex items-center justify-between">
-          <span class="font-bold text-slate-600">문자 거부 여부</span>
+          <span class="font-bold text-slate-600">문자거부</span>
           <span id="d-sms-optout" class="font-semibold"></span>
         </div>
 
@@ -405,7 +480,7 @@
 
         <div class="p-3.5 flex items-center justify-between">
           <div>
-            <span class="font-bold text-slate-600 block">문자 발송 예약 횟수</span>
+            <span class="font-bold text-slate-600 block">문자 발송 횟수</span>
             <span id="d-sms-date" class="text-[11px] text-slate-400"></span>
           </div>
           <div class="flex items-center gap-2">
@@ -465,6 +540,12 @@
 
       <form id="customer-form" class="space-y-4 text-sm">
         <input type="hidden" id="f-id" />
+
+        <!-- 담당자 선택 (김선우 / 김선동) -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">담당자</label>
+          <div id="form-manager-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
@@ -573,7 +654,7 @@
             <input id="f-visit-count" type="number" min="1" value="1" class="w-full px-3 py-2 border rounded-xl bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">문자 발송 예약 횟수</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">문자 발송 횟수</label>
             <input id="f-sms-count" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-xl bg-white" />
           </div>
         </div>
@@ -592,6 +673,7 @@
               <option value="스탠다드">스탠다드</option>
               <option value="프리미엄">프리미엄</option>
               <option value="우리끼리">우리끼리</option>
+              <option value="밍글링">밍글링</option>
               <option value="허니문">허니문</option>
               <option value="크루즈">크루즈</option>
               <option value="골프">골프</option>
@@ -711,26 +793,29 @@
     const SUPABASE_URL = 'https://fgmutpqoduginyhupamg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_E4JmNOqlOaZtrlVmLCyNbQ_5hrKDCgy';
 
-    const AGE_GROUPS = ['10~20', '20~30', '30~40', '40~50', '50~60', '70이상'];
+    const MANAGERS = ['김선우', '김선동'];
+    const TEAM_TYPES = ['가족', '모임', '회사', '기타'];
+    const PRESET_TEAM_TYPES = new Set(['가족', '모임', '회사']);
+    const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '밍글링', '크루즈', '골프', '인센티브'];
+    const SMS_BUCKETS = ['0', '1~2', '3~5', '6회이상'];
     const CONTACTS = ['워크인', '문자', '네이버', '지인소개'];
+    const AGE_GROUPS = ['10~20', '20~30', '30~40', '40~50', '50~60', '70이상'];
     const VIP_OPTIONS = ['그린', '세이지', '자스민', '자스민블루', '자스민블랙'];
     const VIP_RANK = { '그린': 1, '세이지': 2, '자스민': 3, '자스민블루': 4, '자스민블랙': 5 };
     const AGENCIES = ['하나투어', '한진관광', '롯데관광', '그외'];
-    const BRANDS = ['세이브', '세이브 노옵션', '세이브 노쇼핑', '스탠다드', '프리미엄', '우리끼리', '크루즈', '골프', '인센티브'];
-    const TEAM_TYPES = ['가족', '모임', '회사', '기타'];
-    const PRESET_TEAM_TYPES = new Set(['가족', '모임', '회사']);
     const DOTCOM_CHOICES = ['일반손님', '닷컴손님'];
-    const SMS_OPTOUT_CHOICES = ['거부 안 함', '문자거부'];
+    const SMS_OPTOUT_CHOICES = ['동의', '거부'];
 
     const SORT_COLUMNS = [
       { key: 'name', label: '성함' },
       { key: 'birth', label: '생년월일(나이)' },
       { key: 'phone', label: '연락처' },
+      { key: 'manager', label: '담당자' },
       { key: 'team', label: '팀명·직책·구성' },
       { key: 'contact', label: '방문경로' },
       { key: 'vip', label: '백화점VIP' },
       { key: 'visit', label: '대리점 이용 횟수' },
-      { key: 'sms', label: '문자 발송 예약 횟수' },
+      { key: 'sms', label: '문자 발송 횟수' },
       { key: 'travel', label: '여행지 정보' }
     ];
 
@@ -743,9 +828,10 @@
     let sortKey = 'created_at';
     let sortDir = 'desc';
 
+    let fManagers = new Set();
     let fTeamTypes = new Set();
     let fSelectedBrands = new Set();
-    let fSms = new Set();
+    let fSmsBuckets = new Set();
     let fContacts = new Set();
     let fAgeGroups = new Set();
     let fVips = new Set();
@@ -759,6 +845,12 @@
     let sCalBaseYear = new Date().getFullYear();
     let sCalBaseMonth = new Date().getMonth();
 
+    // 출,도착 관리 큰 달력 상태
+    let bigCalYear = new Date().getFullYear();
+    let bigCalMonth = new Date().getMonth();
+    let selectedScheduleDate = new Date().toISOString().slice(0, 10);
+
+    let formManager = '';
     let formContact = '';
     let formReferrerId = null;
     let formVip = '';
@@ -780,6 +872,26 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function switchMainTab(tabName) {
+      const btnCustomers = document.getElementById('tab-btn-customers');
+      const btnSchedule = document.getElementById('tab-btn-schedule');
+      const panelCustomers = document.getElementById('tab-panel-customers');
+      const panelSchedule = document.getElementById('tab-panel-schedule');
+
+      if (tabName === 'schedule') {
+        btnSchedule.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow-sm transition';
+        btnCustomers.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+        panelSchedule.classList.remove('hidden');
+        panelCustomers.classList.add('hidden');
+        renderBigScheduleCalendar();
+      } else {
+        btnCustomers.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow-sm transition';
+        btnSchedule.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+        panelCustomers.classList.remove('hidden');
+        panelSchedule.classList.add('hidden');
+      }
     }
 
     function normalizeDateStr(val) {
@@ -833,6 +945,14 @@
       if (c.team_role) parts.push(c.team_role);
       if (c.team_type) parts.push(`[${c.team_type}]`);
       return parts.join(' ');
+    }
+
+    function getSmsBucket(count) {
+      const n = Number(count || 0);
+      if (n <= 0) return '0';
+      if (n <= 2) return '1~2';
+      if (n <= 5) return '3~5';
+      return '6회이상';
     }
 
     function parseBirth6(val) {
@@ -1074,7 +1194,7 @@
         disp.textContent = '출발일 ~ 도착일 기간 선택';
         disp.className = 'text-slate-500';
         clearBtn.classList.add('hidden');
-        statusEl.textContent = '달력을 눌러 기간을 선택하세요';
+        statusEl.textContent = '달력을 눌러 기간을 지정하세요';
         statusEl.className = 'text-[11px] text-slate-400';
       }
     }
@@ -1102,6 +1222,165 @@
         hint.textContent = '검색 기간 선택 완료';
         preview.textContent = `${searchStartDate} ~ ${searchEndDate}`;
       }
+    }
+
+    // 출,도착 관리 큰 달력 렌더링
+    function shiftBigScheduleMonth(delta) {
+      bigCalMonth += delta;
+      while (bigCalMonth < 0) {
+        bigCalMonth += 12;
+        bigCalYear -= 1;
+      }
+      while (bigCalMonth > 11) {
+        bigCalMonth -= 12;
+        bigCalYear += 1;
+      }
+      renderBigScheduleCalendar();
+    }
+
+    function goBigScheduleToday() {
+      const now = new Date();
+      bigCalYear = now.getFullYear();
+      bigCalMonth = now.getMonth();
+      selectedScheduleDate = now.toISOString().slice(0, 10);
+      renderBigScheduleCalendar();
+    }
+
+    function selectScheduleDay(iso) {
+      selectedScheduleDate = iso;
+      renderBigScheduleCalendar();
+    }
+
+    function collectScheduleEventsByDate() {
+      const mgrFilter = document.getElementById('schedule-manager-filter')?.value || '';
+      const map = new Map(); // iso -> [{ type: '출발'|'도착', customer, trip }]
+
+      const pushEvt = (iso, evt) => {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+        if (!map.has(iso)) map.set(iso, []);
+        map.get(iso).push(evt);
+      };
+
+      customers.forEach(c => {
+        if (mgrFilter && c.manager_name !== mgrFilter) return;
+        (c.trips || []).forEach(t => {
+          const s = t.start_date || t.date || '';
+          const e = t.end_date || '';
+          if (s) pushEvt(s, { type: '출발', customer: c, trip: t });
+          if (e) pushEvt(e, { type: '도착', customer: c, trip: t });
+        });
+      });
+
+      return map;
+    }
+
+    function renderBigScheduleCalendar() {
+      const titleEl = document.getElementById('big-schedule-month-title');
+      const gridEl = document.getElementById('big-schedule-grid');
+      if (!titleEl || !gridEl) return;
+
+      titleEl.textContent = `${bigCalYear}년 ${bigCalMonth + 1}월`;
+      const eventsMap = collectScheduleEventsByDate();
+
+      const firstDay = new Date(bigCalYear, bigCalMonth, 1).getDay();
+      const daysInMonth = new Date(bigCalYear, bigCalMonth + 1, 0).getDate();
+      const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+      let cellsHtml = '';
+      for (let idx = 0; idx < totalCells; idx++) {
+        const dayNum = idx - firstDay + 1;
+        const isValidDay = dayNum >= 1 && dayNum <= daysInMonth;
+        const borderRight = (idx % 7 !== 6) ? 'border-r border-slate-200' : '';
+        const borderBottom = (idx < totalCells - 7) ? 'border-b border-slate-200' : '';
+
+        if (!isValidDay) {
+          cellsHtml += `<div class="min-h-[112px] bg-slate-50/60 p-1.5 ${borderRight} ${borderBottom}"></div>`;
+          continue;
+        }
+
+        const mStr = String(bigCalMonth + 1).padStart(2, '0');
+        const dStr = String(dayNum).padStart(2, '0');
+        const iso = `${bigCalYear}-${mStr}-${dStr}`;
+        const dayEvts = eventsMap.get(iso) || [];
+        const isSelected = selectedScheduleDate === iso;
+        const dow = idx % 7;
+        const dayColor = dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-800');
+
+        const chipsHtml = dayEvts.slice(0, 4).map(ev => {
+          const isDep = ev.type === '출발';
+          const badgeCls = isDep
+            ? 'bg-sky-100 text-sky-900 border-sky-200'
+            : 'bg-amber-100 text-amber-900 border-amber-200';
+          const regText = ev.trip.region ? `·${ev.trip.region}` : '';
+          return `
+            <div onclick="event.stopPropagation(); openDetailModal(${ev.customer.id})"
+              class="px-1.5 py-0.5 rounded border text-[10px] font-semibold truncate cursor-pointer hover:opacity-85 ${badgeCls}"
+              title="${escapeHtml(ev.type)} - ${escapeHtml(ev.customer.name)} ${escapeHtml(ev.trip.region || '')}">
+              <b>${ev.type}</b> ${escapeHtml(ev.customer.name)}${escapeHtml(regText)}
+            </div>
+          `;
+        }).join('');
+
+        const moreHtml = dayEvts.length > 4
+          ? `<div class="text-[10px] font-bold text-slate-500 px-1">+${dayEvts.length - 4}건 더보기</div>`
+          : '';
+
+        cellsHtml += `
+          <div onclick="selectScheduleDay('${iso}')"
+            class="min-h-[112px] p-1.5 ${borderRight} ${borderBottom} cursor-pointer transition flex flex-col gap-1 ${
+              isSelected ? 'bg-blue-50/80 ring-2 ring-inset ring-blue-500' : 'hover:bg-slate-50'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold ${dayColor}">${dayNum}</span>
+              ${dayEvts.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${dayEvts.length}건</span>` : ''}
+            </div>
+            <div class="space-y-1 overflow-hidden">
+              ${chipsHtml}
+              ${moreHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      gridEl.innerHTML = cellsHtml;
+      renderSelectedDayScheduleDetail(eventsMap);
+    }
+
+    function renderSelectedDayScheduleDetail(eventsMap) {
+      const titleEl = document.getElementById('selected-day-schedule-title');
+      const countEl = document.getElementById('selected-day-schedule-count');
+      const listEl = document.getElementById('selected-day-schedule-list');
+      if (!titleEl || !countEl || !listEl) return;
+
+      const evts = eventsMap.get(selectedScheduleDate) || [];
+      titleEl.textContent = `${selectedScheduleDate} 출발·도착 내역`;
+      countEl.textContent = `총 ${evts.length}건`;
+
+      if (evts.length === 0) {
+        listEl.innerHTML = '<div class="text-slate-400 py-2">해당 날짜에 등록된 출발·도착 일정이 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = evts.map(ev => {
+        const isDep = ev.type === '출발';
+        const tagCls = isDep ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800';
+        const rangeTxt = formatTripDateRange(ev.trip);
+        return `
+          <div onclick="openDetailModal(${ev.customer.id})"
+            class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:border-blue-400">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${tagCls}">${ev.type}</span>
+              <span class="font-bold text-slate-900">${escapeHtml(ev.customer.name)}</span>
+              <span class="text-slate-500">${escapeHtml(ev.customer.phone)}</span>
+              ${ev.customer.manager_name ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">담당: ${escapeHtml(ev.customer.manager_name)}</span>` : ''}
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-slate-800">${escapeHtml(ev.trip.region) || '-'}</div>
+              ${rangeTxt ? `<div class="text-[11px] text-slate-400">${escapeHtml(rangeTxt)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // 등록/수정 모달 듀얼 달력 제어
@@ -1326,6 +1605,7 @@
 
         return {
           ...c,
+          manager_name: c.manager_name || '',
           visit_count: c.visit_count || 1,
           sms_count: c.sms_count || 0,
           dept_vip: c.dept_vip || '',
@@ -1348,6 +1628,9 @@
       updateStats();
       renderDetailedFilters();
       renderList();
+      if (!document.getElementById('tab-panel-schedule').classList.contains('hidden')) {
+        renderBigScheduleCalendar();
+      }
     }
 
     function updateStats() {
@@ -1384,26 +1667,18 @@
       `;
     }
 
-    function getSmsOptionNumbers() {
-      const nums = new Set();
-      for (let i = 0; i <= 5; i++) nums.add(i);
-      customers.forEach(c => {
-        const n = Number(c.sms_count || 0);
-        if (n > 5) nums.add(n);
-      });
-      fSms.forEach(n => nums.add(n));
-      return [...nums].sort((a, b) => a - b);
-    }
-
     function renderDetailedFilters() {
+      document.getElementById('filter-manager-checks').innerHTML = MANAGERS.map(m =>
+        makeCheckboxItemHtml(m, m, fManagers.has(m), 'manager')
+      ).join('');
       document.getElementById('filter-team-type-checks').innerHTML = getTeamTypeFilterOptions().map(tt =>
         makeCheckboxItemHtml(tt, tt, fTeamTypes.has(tt), 'teamType')
       ).join('');
       document.getElementById('filter-brand-checks').innerHTML = BRANDS.map(br =>
         makeCheckboxItemHtml(br, br, fSelectedBrands.has(br), 'brand')
       ).join('');
-      document.getElementById('filter-sms-checks').innerHTML = getSmsOptionNumbers().map(num =>
-        makeCheckboxItemHtml(num, `${num}회`, fSms.has(num), 'sms')
+      document.getElementById('filter-sms-checks').innerHTML = SMS_BUCKETS.map(sb =>
+        makeCheckboxItemHtml(sb, sb, fSmsBuckets.has(sb), 'smsBucket')
       ).join('');
       document.getElementById('filter-contact-checks').innerHTML = CONTACTS.map(ct =>
         makeCheckboxItemHtml(ct, ct, fContacts.has(ct), 'contact')
@@ -1427,39 +1702,22 @@
     }
 
     function toggleFilterCheck(groupKey, val) {
-      if (groupKey === 'sms') {
-        const num = parseInt(val, 10);
-        if (isNaN(num)) return;
-        if (fSms.has(num)) fSms.delete(num);
-        else fSms.add(num);
-      } else {
-        const targetMap = {
-          teamType: fTeamTypes,
-          brand: fSelectedBrands,
-          contact: fContacts,
-          ageGroup: fAgeGroups,
-          vip: fVips,
-          agency: fAgencies,
-          dotcomChoice: fDotcomChoices,
-          smsOptOutChoice: fSmsOptOutChoices
-        };
-        const setObj = targetMap[groupKey];
-        if (!setObj) return;
-        if (setObj.has(val)) setObj.delete(val);
-        else setObj.add(val);
-      }
-      renderDetailedFilters();
-      resetPageAndRender();
-    }
-
-    function addCustomSmsFilter() {
-      const inp = document.getElementById('custom-sms-input');
-      const raw = inp.value.trim();
-      if (raw === '') return;
-      const num = parseInt(raw, 10);
-      if (isNaN(num) || num < 0) return alert('0 이상의 숫자를 입력해 주세요.');
-      fSms.add(num);
-      inp.value = '';
+      const targetMap = {
+        manager: fManagers,
+        teamType: fTeamTypes,
+        brand: fSelectedBrands,
+        smsBucket: fSmsBuckets,
+        contact: fContacts,
+        ageGroup: fAgeGroups,
+        vip: fVips,
+        agency: fAgencies,
+        dotcomChoice: fDotcomChoices,
+        smsOptOutChoice: fSmsOptOutChoices
+      };
+      const setObj = targetMap[groupKey];
+      if (!setObj) return;
+      if (setObj.has(val)) setObj.delete(val);
+      else setObj.add(val);
       renderDetailedFilters();
       resetPageAndRender();
     }
@@ -1471,7 +1729,7 @@
 
     function updateActiveFilterBadge() {
       const count =
-        fTeamTypes.size + fSelectedBrands.size + fSms.size +
+        fManagers.size + fTeamTypes.size + fSelectedBrands.size + fSmsBuckets.size +
         fContacts.size + fAgeGroups.size + fVips.size + fAgencies.size +
         fDotcomChoices.size + fSmsOptOutChoices.size;
       const badge = document.getElementById('active-filter-badge');
@@ -1490,9 +1748,10 @@
     }
 
     function resetFilters() {
+      fManagers.clear();
       fTeamTypes.clear();
       fSelectedBrands.clear();
-      fSms.clear();
+      fSmsBuckets.clear();
       fContacts.clear();
       fAgeGroups.clear();
       fVips.clear();
@@ -1668,7 +1927,7 @@
 
     function matchesSmsOptOutFilter(c) {
       if (fSmsOptOutChoices.size === 0) return true;
-      const label = c.sms_opt_out ? '문자거부' : '거부 안 함';
+      const label = c.sms_opt_out ? '거부' : '동의';
       return fSmsOptOutChoices.has(label);
     }
 
@@ -1707,13 +1966,14 @@
         }
 
         if (!matchesTravelDateFilter(c)) return false;
+        if (fManagers.size > 0 && !fManagers.has(c.manager_name || '')) return false;
         if (!matchesTeamTypeFilter(c)) return false;
         if (fSelectedBrands.size > 0) {
           for (const br of fSelectedBrands) {
             if (!c.brandList.includes(br)) return false;
           }
         }
-        if (fSms.size > 0 && !fSms.has(Number(c.sms_count || 0))) return false;
+        if (fSmsBuckets.size > 0 && !fSmsBuckets.has(getSmsBucket(c.sms_count))) return false;
         if (fContacts.size > 0 && !fContacts.has(c.contact_channel || '')) return false;
         if (fAgeGroups.size > 0) {
           const ag = getCustomerAgeGroup(c);
@@ -1737,6 +1997,7 @@
           return compareWithEmptyLast(bA, bB, sortDir, false);
         }
         if (sortKey === 'phone') return compareWithEmptyLast((a.phone || '').replace(/[^0-9]/g, ''), (b.phone || '').replace(/[^0-9]/g, ''), sortDir, false);
+        if (sortKey === 'manager') return compareWithEmptyLast(a.manager_name || '', b.manager_name || '', sortDir, false);
         if (sortKey === 'team') return compareWithEmptyLast(formatTeamSummary(a), formatTeamSummary(b), sortDir, false);
         if (sortKey === 'contact') return compareWithEmptyLast(a.contact_channel || '', b.contact_channel || '', sortDir, false);
         if (sortKey === 'vip') return compareWithEmptyLast(VIP_RANK[a.dept_vip] || null, VIP_RANK[b.dept_vip] || null, sortDir, true);
@@ -1755,7 +2016,7 @@
       const mobileList = document.getElementById('customer-mobile-list');
 
       if (filteredCustomers.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="py-12 text-center text-slate-400">조건에 맞는 고객이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="py-12 text-center text-slate-400">조건에 맞는 고객이 없습니다.</td></tr>';
         mobileList.innerHTML = '<div class="bg-white p-10 rounded-2xl border text-center text-slate-400 text-xs">조건에 맞는 고객이 없습니다.</div>';
         document.getElementById('pagination').innerHTML = '';
         updateSelectionUI();
@@ -1805,6 +2066,7 @@
             </td>
             <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${formatBirthAndAge(c)}</td>
             <td class="py-3 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(c.phone)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${c.manager_name ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[11px]">${escapeHtml(c.manager_name)}</span>` : '<span class="text-slate-300">-</span>'}</td>
             <td class="py-3 px-3 whitespace-nowrap">${teamCellHtml}</td>
             <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${contactDisplay}</td>
             <td class="py-3 px-3 whitespace-nowrap">
@@ -1866,12 +2128,13 @@
               </div>
               <span class="text-xs font-semibold text-blue-600">${escapeHtml(c.phone)}</span>
             </div>
-            ${teamText ? `<div class="text-xs font-bold text-indigo-900">팀: ${escapeHtml(teamText)}</div>` : ''}
             <div class="flex flex-wrap gap-1.5 text-xs">
+              ${c.manager_name ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">담당: ${escapeHtml(c.manager_name)}</span>` : ''}
               <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold">이용 ${c.visit_count}회</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold">문자예약 ${c.sms_count}회</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold">문자 ${c.sms_count}회</span>
               ${c.contact_channel ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.contact_channel)}</span>` : ''}
             </div>
+            ${teamText ? `<div class="text-xs font-bold text-indigo-900">팀: ${escapeHtml(teamText)}</div>` : ''}
             <div class="text-xs text-slate-600">
               여행지 정보: <b>${lastTrip ? `${escapeHtml(lastTrip.region)}${lastTrip.brand ? ` [${escapeHtml(lastTrip.brand)}]` : ''}${lastTripRange ? ` (${escapeHtml(lastTripRange)})` : ''}` : '-'}</b>
             </div>
@@ -1927,10 +2190,11 @@
         ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-teal-100 text-teal-800 font-bold">닷컴손님</span>'
         : '';
       document.getElementById('d-sms-optout-badge').innerHTML = c.sms_opt_out
-        ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 font-bold">문자 거부</span>'
+        ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 font-bold">문자거부</span>'
         : '';
       document.getElementById('d-birth').textContent = formatBirthAndAge(c);
       document.getElementById('d-phone').textContent = c.phone;
+      document.getElementById('d-manager').textContent = c.manager_name || '-';
 
       const teamBox = document.getElementById('d-team-info');
       const teamBadges = [];
@@ -1985,8 +2249,8 @@
         : '<span class="text-slate-400">일반손님</span>';
 
       document.getElementById('d-sms-optout').innerHTML = c.sms_opt_out
-        ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">문자거부 (O)</span>'
-        : '<span class="text-slate-400">거부 안 함</span>';
+        ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">거부</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">동의</span>';
 
       document.getElementById('d-agencies').innerHTML = c.agencyList.length
         ? c.agencyList.map(a => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium">${escapeHtml(a)}</span>`).join('')
@@ -2056,6 +2320,13 @@
     }
 
     function renderFormPills() {
+      document.getElementById('form-manager-pills').innerHTML = MANAGERS.map(m => `
+        <button type="button" onclick="formManager = (formManager==='${m}' ? '' : '${m}'); renderFormPills();"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            formManager === m ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 hover:bg-slate-100'
+          }">${formManager === m ? '✓ ' : ''}${m}</button>
+      `).join('');
+
       document.getElementById('form-team-type-pills').innerHTML = TEAM_TYPES.map(tt => `
         <button type="button" onclick="selectFormTeamType('${tt}')"
           class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
@@ -2221,6 +2492,7 @@
       updateTripRangeDisplay();
       closeDualCalendar();
 
+      formManager = '';
       formContact = '';
       formReferrerId = null;
       formVip = '';
@@ -2248,6 +2520,7 @@
           document.getElementById('f-sms-count').value = c.sms_count || 0;
           document.getElementById('f-memo').value = c.memo || '';
 
+          formManager = c.manager_name || '';
           formContact = c.contact_channel || '';
           formReferrerId = c.referrer_id || null;
           formVip = c.dept_vip || '';
@@ -2340,6 +2613,7 @@
         birth_date: parsedBirth ? parsedBirth.birth_date : null,
         birth_year: parsedBirth ? parsedBirth.birth_year : null,
         phone: phoneVal,
+        manager_name: formManager || null,
         team_name: teamNameVal || null,
         team_role: teamRoleVal,
         team_type: finalTeamType,
@@ -2398,9 +2672,9 @@
         : filteredCustomers;
 
       const headers = [
-        '성함', '생년월일', '연락처', '팀명', '직책', '팀구성',
+        '성함', '생년월일', '연락처', '담당자', '팀명', '직책', '팀구성',
         '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입',
-        '선호여행사', '선호하는여행브랜드', '대리점이용횟수', '문자발송예약횟수',
+        '선호여행사', '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수',
         '여행지역', '출발일', '도착일', '브랜드', '메모', '닷컴손님', '문자거부'
       ];
 
@@ -2410,6 +2684,7 @@
           c.name || '',
           c.birth_date || '',
           c.phone || '',
+          c.manager_name || '',
           c.team_name || '',
           c.team_role || '',
           c.team_type || '',
@@ -2451,14 +2726,14 @@
     function downloadSampleExcel() {
       if (!window.XLSX) return alert('엑셀 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
       const headers = [
-        '성함', '생년월일', '연락처', '팀명', '직책', '팀구성',
+        '성함', '생년월일', '연락처', '담당자', '팀명', '직책', '팀구성',
         '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입',
-        '선호여행사', '선호하는여행브랜드', '대리점이용횟수', '문자발송예약횟수',
+        '선호여행사', '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수',
         '여행지역', '출발일', '도착일', '브랜드', '메모', '닷컴손님', '문자거부'
       ];
       const rows = [
-        ['박혜진', '720514', '010-1234-5678', '박혜진님팀', '회장님', '모임', '워크인', '', '자스민블루', 'Y', '하나투어, 한진관광', '골프, 우리끼리', 3, 2, '서유럽', '2026-10-15', '2026-10-22', '골프', '', 'N', 'N'],
-        ['이영희@', '831102', '010-9876-5432', '이영희님팀', '총무님', '가족', '네이버', '', '세이지', 'Y', '하나투어', '크루즈, 프리미엄', 1, 0, '이탈리아, 프랑스', '2026-11-20', '2026-11-27', '크루즈', '', 'Y', 'Y']
+        ['박혜진', '720514', '010-1234-5678', '김선우', '박혜진님팀', '회장님', '모임', '워크인', '', '자스민블루', 'Y', '하나투어, 한진관광', '우리끼리, 밍글링', 3, 2, '서유럽', '2026-10-15', '2026-10-22', '밍글링', '', 'N', 'N'],
+        ['이영희@', '831102', '010-9876-5432', '김선동', '이영희님팀', '총무님', '가족', '네이버', '', '세이지', 'Y', '하나투어', '크루즈, 프리미엄', 1, 0, '이탈리아, 프랑스', '2026-11-20', '2026-11-27', '크루즈', '', 'Y', 'Y']
       ];
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
@@ -2501,6 +2776,7 @@
         if (p6 && !p6.invalid) bDate = p6.birth_date;
       }
 
+      const managerName = getVal('담당자', 'manager_name') || null;
       const teamName = normalizeTeamName(getVal('팀명', '그룹', 'team_name')) || null;
       const teamRole = getVal('직책', 'team_role') || null;
       const teamType = getVal('팀구성', 'team_type') || null;
@@ -2512,7 +2788,7 @@
       const agencyRaw = getVal('선호여행사', 'used_agencies');
       const styleRaw = getVal('선호하는여행브랜드', 'preferred_styles');
       const visitRaw = getVal('대리점이용횟수', 'visit_count');
-      const smsRaw = getVal('문자발송예약횟수', 'sms_count');
+      const smsRaw = getVal('문자발송횟수', '문자발송예약횟수', 'sms_count');
 
       const region = getVal('여행지역', '이전여행지역', 'destinations');
       const startDate = normalizeDateStr(getVal('출발일', '이전여행날짜', 'start_date', 'last_travel_date'));
@@ -2539,6 +2815,7 @@
         birth_date: bDate,
         birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null,
         phone,
+        manager_name: managerName,
         team_name: teamName,
         team_role: teamRole,
         team_type: teamType,
