@@ -6,6 +6,7 @@
   <title>여행사 고객관리 CRM</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -47,7 +48,7 @@
         <button onclick="openBulkModal()" class="px-3 py-2 text-xs md:text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold rounded-xl hover:bg-emerald-100">
           엑셀 일괄등록
         </button>
-        <button onclick="exportCSV()" class="px-3 py-2 text-xs md:text-sm bg-white border border-slate-300 rounded-xl hover:bg-slate-50">
+        <button onclick="exportExcel()" class="px-3 py-2 text-xs md:text-sm bg-white border border-slate-300 rounded-xl hover:bg-slate-50">
           엑셀 다운로드
         </button>
         <button onclick="openEditModal()" class="px-4 py-2 text-xs md:text-sm bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 shadow-sm">
@@ -152,8 +153,56 @@
         </div>
       </aside>
 
-      <!-- 오른쪽 검색바 + 목록 -->
+      <!-- 오른쪽 달력 조건검색 + 검색바 + 목록 -->
       <main class="space-y-3 min-w-0">
+        <!-- 검색창 위 여행 기간 달력 조건검색 -->
+        <section id="search-calendar-wrap" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm relative">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-700">여행 기간 조건검색</span>
+              <button type="button" id="search-range-btn" onclick="toggleSearchCalendar(event)"
+                class="px-3 py-1.5 border border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 font-medium text-slate-700">
+                <span id="search-range-display" class="text-slate-500">출발일 ~ 도착일 기간 선택</span>
+                <span class="text-sm leading-none">📅</span>
+              </button>
+              <button type="button" id="search-range-clear" onclick="clearSearchCalendar(event)"
+                class="hidden px-2.5 py-1 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg">
+                기간 해제
+              </button>
+            </div>
+            <span id="search-range-status" class="text-[11px] text-slate-400">달력을 눌러 기간을 선택하세요</span>
+          </div>
+
+          <!-- 검색창 위 듀얼 달력 팝오버 -->
+          <div id="search-calendar-popover" onclick="event.stopPropagation()"
+            class="hidden mt-2 p-3.5 bg-white border border-slate-300 rounded-2xl shadow-xl z-40 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
+              <div class="flex items-center gap-2">
+                <span id="s-cal-step-hint" class="font-bold text-blue-700">출발일을 클릭하세요</span>
+                <span id="s-cal-selected-preview" class="text-[11px] text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="shiftSearchCalendarMonths(-1)"
+                  class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">‹ 이전달</button>
+                <button type="button" onclick="shiftSearchCalendarMonths(1)"
+                  class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">다음달 ›</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="s-cal-pane-left" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
+              <div id="s-cal-pane-right" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <button type="button" onclick="clearSearchCalendar(event)"
+                class="px-2.5 py-1 text-slate-500 hover:text-red-600 font-medium">기간 초기화</button>
+              <button type="button" onclick="closeSearchCalendar()"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">확인</button>
+            </div>
+          </div>
+        </section>
+
         <!-- 검색창 (성함, 연락처, 팀명) -->
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-2">
           <input id="search-input" type="text"
@@ -362,7 +411,7 @@
           </div>
         </div>
 
-        <!-- 여행지 정보 (지역, 브랜드, 출도착일) -->
+        <!-- 여행지 정보 (출도착일, 지역, 브랜드) -->
         <div class="p-3.5 space-y-2">
           <span class="font-bold text-slate-600 block">여행지 정보</span>
           <div class="overflow-x-auto border rounded-lg">
@@ -543,7 +592,6 @@
               <option value="인센티브">인센티브</option>
             </select>
 
-            <!-- 출도착일 기간 선택 버튼 + 달력 이모지 -->
             <div class="relative flex items-center w-full md:w-56 shrink-0">
               <button type="button" id="trip-range-btn" onclick="toggleDualCalendar(event)"
                 class="w-full px-3 py-2 border rounded-xl text-xs bg-white hover:bg-slate-50 flex items-center justify-between gap-1.5 text-left">
@@ -562,7 +610,7 @@
             </button>
           </div>
 
-          <!-- 작은 달력 두 개 팝오버 (출발일 / 도착일 범위 선택) -->
+          <!-- 작은 달력 두 개 팝오버 -->
           <div id="dual-calendar-popover" onclick="event.stopPropagation()"
             class="hidden mt-1.5 p-3.5 bg-white border border-slate-300 rounded-2xl shadow-xl z-50 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
@@ -578,7 +626,6 @@
               </div>
             </div>
 
-            <!-- 나란히 뜨는 작은 달력 두 개 -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div id="cal-pane-left" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
               <div id="cal-pane-right" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/40"></div>
@@ -587,10 +634,8 @@
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
               <button type="button" onclick="clearTripRange(event)"
                 class="px-2.5 py-1 text-slate-500 hover:text-red-600 font-medium">날짜 초기화</button>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="closeDualCalendar()"
-                  class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">확인</button>
-              </div>
+              <button type="button" onclick="closeDualCalendar()"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">확인</button>
             </div>
           </div>
 
@@ -615,15 +660,15 @@
   <div id="bulk-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
-        <h2 class="text-lg font-bold">엑셀(CSV) 고객 일괄 등록</h2>
+        <h2 class="text-lg font-bold">엑셀 고객 일괄 등록</h2>
         <button onclick="closeBulkModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
       </div>
 
       <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-3.5 rounded-xl border">
-        <p class="font-bold text-slate-800">1. 전용 양식을 내려받아 엑셀에서 작성 후 CSV로 저장하세요.</p>
+        <p class="font-bold text-slate-800">1. 엑셀 양식을 내려받아 작성 후 업로드하세요. (`.xlsx`, `.xls`, `.csv` 지원)</p>
         <p><b>성함, 연락처</b>만 입력해도 등록되며 나머지 칸은 비워두셔도 됩니다.</p>
-        <button onclick="downloadSampleCSV()" class="mt-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-semibold text-blue-600 hover:bg-blue-50">
-          엑셀 등록 양식 다운로드 (.csv)
+        <button onclick="downloadSampleExcel()" class="mt-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-semibold text-blue-600 hover:bg-blue-50">
+          엑셀 등록 양식 다운로드 (.xlsx)
         </button>
       </div>
 
@@ -636,8 +681,8 @@
       </div>
 
       <div class="space-y-1.5 text-xs">
-        <label class="block font-bold text-slate-800">3. CSV 파일 선택</label>
-        <input id="bulk-file" type="file" accept=".csv" class="w-full border p-2 rounded-xl text-xs" />
+        <label class="block font-bold text-slate-800">3. 엑셀 파일 선택 (.xlsx, .xls, .csv)</label>
+        <input id="bulk-file" type="file" accept=".xlsx,.xls,.csv" class="w-full border p-2 rounded-xl text-xs" />
       </div>
 
       <div id="bulk-progress-wrap" class="hidden space-y-1.5">
@@ -649,7 +694,7 @@
 
       <div class="flex gap-2 pt-2">
         <button onclick="closeBulkModal()" class="px-4 py-2.5 bg-slate-100 rounded-xl text-sm font-medium">닫기</button>
-        <button id="btn-bulk-start" onclick="processBulkCSV()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">
+        <button id="btn-bulk-start" onclick="processBulkExcel()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">
           업로드 시작하기
         </button>
       </div>
@@ -696,6 +741,12 @@
     let fSelectedBrands = new Set();
     let fSms = new Set();
 
+    // 검색창 위 여행 기간 필터 상태
+    let searchStartDate = '';
+    let searchEndDate = '';
+    let sCalBaseYear = new Date().getFullYear();
+    let sCalBaseMonth = new Date().getMonth();
+
     let formContact = '';
     let formReferrerId = null;
     let formVip = '';
@@ -704,9 +755,9 @@
     let formBrands = new Set();
     let formTrips = [];
 
-    // 듀얼 달력(출도착일) 상태
+    // 등록/수정 모달 듀얼 달력 상태
     let calBaseYear = new Date().getFullYear();
-    let calBaseMonth = new Date().getMonth(); // 0-indexed
+    let calBaseMonth = new Date().getMonth();
     let pendingStartDate = '';
     let pendingEndDate = '';
 
@@ -719,12 +770,28 @@
         .replace(/"/g, '&quot;');
     }
 
+    function normalizeDateStr(val) {
+      if (!val) return '';
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      const s = String(val).trim();
+      const m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
     function normalizeTripItem(t) {
-      const start = t.start_date || t.date || '';
-      const end = t.end_date || '';
+      const start = normalizeDateStr(t.start_date || t.date || '');
+      const end = normalizeDateStr(t.end_date || '');
       return {
-        region: t.region || '',
-        brand: t.brand || '',
+        region: (t.region || '').trim(),
+        brand: (t.brand || '').trim(),
         start_date: start,
         end_date: end,
         date: start
@@ -852,7 +919,169 @@
       }
     }
 
-    // 듀얼 달력 팝오버 제어
+    function buildSingleMonthHtml(year, monthIdx, startVal, endVal, clickHandlerName) {
+      const firstDay = new Date(year, monthIdx, 1).getDay();
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const weekHeaders = ['일', '월', '화', '수', '목', '금', '토'];
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += '<div class="h-7"></div>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(monthIdx + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const iso = `${year}-${mStr}-${dStr}`;
+
+        const isStart = startVal === iso;
+        const isEnd = endVal === iso;
+        const isInRange = startVal && endVal && iso > startVal && iso < endVal;
+
+        let cls = 'h-7 w-full rounded-lg text-[11px] font-medium transition flex items-center justify-center ';
+        if (isStart || isEnd) {
+          cls += 'bg-blue-600 text-white font-bold shadow-sm';
+        } else if (isInRange) {
+          cls += 'bg-blue-100 text-blue-900 font-semibold';
+        } else {
+          const dow = (firstDay + d - 1) % 7;
+          const colorCls = dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-700');
+          cls += `${colorCls} hover:bg-slate-200/70`;
+        }
+
+        cellsHtml += `<button type="button" onclick="${clickHandlerName}('${iso}')" class="${cls}">${d}</button>`;
+      }
+
+      return `
+        <div>
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-xs font-bold text-slate-800">${year}년 ${monthIdx + 1}월</span>
+          </div>
+          <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] font-bold text-slate-400 mb-1">
+            ${weekHeaders.map((w, idx) => `<div class="${idx === 0 ? 'text-rose-500' : (idx === 6 ? 'text-blue-500' : '')}">${w}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-0.5">
+            ${cellsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // 검색창 위 여행 기간 달력 제어
+    function toggleSearchCalendar(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('search-calendar-popover');
+      if (pop.classList.contains('hidden')) {
+        if (searchStartDate && /^\d{4}-\d{2}-\d{2}$/.test(searchStartDate)) {
+          sCalBaseYear = parseInt(searchStartDate.slice(0, 4), 10);
+          sCalBaseMonth = parseInt(searchStartDate.slice(5, 7), 10) - 1;
+        } else {
+          const now = new Date();
+          sCalBaseYear = now.getFullYear();
+          sCalBaseMonth = now.getMonth();
+        }
+        renderSearchCalendar();
+        pop.classList.remove('hidden');
+      } else {
+        pop.classList.add('hidden');
+      }
+    }
+
+    function closeSearchCalendar() {
+      document.getElementById('search-calendar-popover').classList.add('hidden');
+    }
+
+    function shiftSearchCalendarMonths(delta) {
+      sCalBaseMonth += delta;
+      while (sCalBaseMonth < 0) {
+        sCalBaseMonth += 12;
+        sCalBaseYear -= 1;
+      }
+      while (sCalBaseMonth > 11) {
+        sCalBaseMonth -= 12;
+        sCalBaseYear += 1;
+      }
+      renderSearchCalendar();
+    }
+
+    function onSearchCalendarDayClick(dateStr) {
+      if (!searchStartDate || (searchStartDate && searchEndDate)) {
+        searchStartDate = dateStr;
+        searchEndDate = '';
+      } else {
+        if (dateStr < searchStartDate) {
+          searchEndDate = searchStartDate;
+          searchStartDate = dateStr;
+        } else {
+          searchEndDate = dateStr;
+        }
+      }
+      updateSearchRangeDisplay();
+      renderSearchCalendar();
+      resetPageAndRender();
+    }
+
+    function clearSearchCalendar(e) {
+      if (e) e.stopPropagation();
+      searchStartDate = '';
+      searchEndDate = '';
+      updateSearchRangeDisplay();
+      renderSearchCalendar();
+      resetPageAndRender();
+    }
+
+    function updateSearchRangeDisplay() {
+      const disp = document.getElementById('search-range-display');
+      const clearBtn = document.getElementById('search-range-clear');
+      const statusEl = document.getElementById('search-range-status');
+
+      if (searchStartDate && searchEndDate) {
+        disp.textContent = `${searchStartDate} ~ ${searchEndDate}`;
+        disp.className = 'text-blue-700 font-bold';
+        clearBtn.classList.remove('hidden');
+        statusEl.textContent = '선택 기간 여행 고객 필터 적용 중';
+        statusEl.className = 'text-[11px] font-semibold text-blue-600';
+      } else if (searchStartDate) {
+        disp.textContent = `${searchStartDate} ~ 도착일 선택`;
+        disp.className = 'text-blue-700 font-semibold';
+        clearBtn.classList.remove('hidden');
+        statusEl.textContent = '도착일을 클릭하면 기간이 완성됩니다';
+        statusEl.className = 'text-[11px] text-amber-600 font-medium';
+      } else {
+        disp.textContent = '출발일 ~ 도착일 기간 선택';
+        disp.className = 'text-slate-500';
+        clearBtn.classList.add('hidden');
+        statusEl.textContent = '달력을 눌러 기간을 선택하세요';
+        statusEl.className = 'text-[11px] text-slate-400';
+      }
+    }
+
+    function renderSearchCalendar() {
+      const leftYear = sCalBaseYear;
+      const leftMonth = sCalBaseMonth;
+      const rightYear = leftMonth === 11 ? leftYear + 1 : leftYear;
+      const rightMonth = (leftMonth + 1) % 12;
+
+      document.getElementById('s-cal-pane-left').innerHTML =
+        buildSingleMonthHtml(leftYear, leftMonth, searchStartDate, searchEndDate, 'onSearchCalendarDayClick');
+      document.getElementById('s-cal-pane-right').innerHTML =
+        buildSingleMonthHtml(rightYear, rightMonth, searchStartDate, searchEndDate, 'onSearchCalendarDayClick');
+
+      const hint = document.getElementById('s-cal-step-hint');
+      const preview = document.getElementById('s-cal-selected-preview');
+      if (!searchStartDate) {
+        hint.textContent = '1) 출발일을 클릭하세요';
+        preview.textContent = '';
+      } else if (!searchEndDate) {
+        hint.textContent = '2) 도착일을 클릭하세요';
+        preview.textContent = `출발: ${searchStartDate}`;
+      } else {
+        hint.textContent = '검색 기간 선택 완료';
+        preview.textContent = `${searchStartDate} ~ ${searchEndDate}`;
+      }
+    }
+
+    // 등록/수정 모달 듀얼 달력 제어
     function toggleDualCalendar(e) {
       if (e) e.stopPropagation();
       const pop = document.getElementById('dual-calendar-popover');
@@ -931,63 +1160,16 @@
       }
     }
 
-    function buildSingleMonthHtml(year, monthIdx, roleTag) {
-      const firstDay = new Date(year, monthIdx, 1).getDay();
-      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-      const weekHeaders = ['일', '월', '화', '수', '목', '금', '토'];
-
-      let cellsHtml = '';
-      for (let i = 0; i < firstDay; i++) {
-        cellsHtml += '<div class="h-7"></div>';
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const mStr = String(monthIdx + 1).padStart(2, '0');
-        const dStr = String(d).padStart(2, '0');
-        const iso = `${year}-${mStr}-${dStr}`;
-
-        const isStart = pendingStartDate === iso;
-        const isEnd = pendingEndDate === iso;
-        const isInRange = pendingStartDate && pendingEndDate && iso > pendingStartDate && iso < pendingEndDate;
-
-        let cls = 'h-7 w-full rounded-lg text-[11px] font-medium transition flex items-center justify-center ';
-        if (isStart || isEnd) {
-          cls += 'bg-blue-600 text-white font-bold shadow-sm';
-        } else if (isInRange) {
-          cls += 'bg-blue-100 text-blue-900 font-semibold';
-        } else {
-          const dow = (firstDay + d - 1) % 7;
-          const colorCls = dow === 0 ? 'text-rose-600' : (dow === 6 ? 'text-blue-600' : 'text-slate-700');
-          cls += `${colorCls} hover:bg-slate-200/70`;
-        }
-
-        cellsHtml += `<button type="button" onclick="onCalendarDayClick('${iso}')" class="${cls}">${d}</button>`;
-      }
-
-      return `
-        <div>
-          <div class="flex items-center justify-between mb-1.5 px-1">
-            <span class="text-xs font-bold text-slate-800">${year}년 ${monthIdx + 1}월</span>
-            <span class="text-[10px] font-semibold text-slate-400">${roleTag}</span>
-          </div>
-          <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] font-bold text-slate-400 mb-1">
-            ${weekHeaders.map((w, idx) => `<div class="${idx === 0 ? 'text-rose-500' : (idx === 6 ? 'text-blue-500' : '')}">${w}</div>`).join('')}
-          </div>
-          <div class="grid grid-cols-7 gap-0.5">
-            ${cellsHtml}
-          </div>
-        </div>
-      `;
-    }
-
     function renderDualCalendar() {
       const leftYear = calBaseYear;
       const leftMonth = calBaseMonth;
       const rightYear = leftMonth === 11 ? leftYear + 1 : leftYear;
       const rightMonth = (leftMonth + 1) % 12;
 
-      document.getElementById('cal-pane-left').innerHTML = buildSingleMonthHtml(leftYear, leftMonth, '달력 1');
-      document.getElementById('cal-pane-right').innerHTML = buildSingleMonthHtml(rightYear, rightMonth, '달력 2');
+      document.getElementById('cal-pane-left').innerHTML =
+        buildSingleMonthHtml(leftYear, leftMonth, pendingStartDate, pendingEndDate, 'onCalendarDayClick');
+      document.getElementById('cal-pane-right').innerHTML =
+        buildSingleMonthHtml(rightYear, rightMonth, pendingStartDate, pendingEndDate, 'onCalendarDayClick');
 
       const hint = document.getElementById('cal-step-hint');
       const preview = document.getElementById('cal-selected-preview');
@@ -1004,10 +1186,16 @@
     }
 
     document.addEventListener('click', (e) => {
-      const wrap = document.getElementById('trip-section-wrap');
-      const pop = document.getElementById('dual-calendar-popover');
-      if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(e.target)) {
-        pop.classList.add('hidden');
+      const tripWrap = document.getElementById('trip-section-wrap');
+      const tripPop = document.getElementById('dual-calendar-popover');
+      if (tripWrap && tripPop && !tripPop.classList.contains('hidden') && !tripWrap.contains(e.target)) {
+        tripPop.classList.add('hidden');
+      }
+
+      const searchWrap = document.getElementById('search-calendar-wrap');
+      const searchPop = document.getElementById('search-calendar-popover');
+      if (searchWrap && searchPop && !searchPop.classList.contains('hidden') && !searchWrap.contains(e.target)) {
+        searchPop.classList.add('hidden');
       }
     });
 
@@ -1278,8 +1466,11 @@
       fTeamTypes.clear();
       fSelectedBrands.clear();
       fSms.clear();
+      searchStartDate = '';
+      searchEndDate = '';
       document.getElementById('filter-dotcom').checked = false;
       document.getElementById('filter-sms-optout').checked = false;
+      updateSearchRangeDisplay();
       renderDetailedFilters();
       resetPageAndRender();
     }
@@ -1438,6 +1629,25 @@
       return false;
     }
 
+    function matchesTravelDateFilter(c) {
+      if (!searchStartDate && !searchEndDate) return true;
+      const rangeFrom = searchStartDate || searchEndDate;
+      const rangeTo = searchEndDate || searchStartDate;
+
+      const listToCheck = c.trips && c.trips.length > 0
+        ? c.trips
+        : (c.last_travel_date ? [normalizeTripItem({ start_date: c.last_travel_date, end_date: c.last_travel_date })] : []);
+
+      return listToCheck.some(t => {
+        const tStart = t.start_date || t.date || '';
+        const tEnd = t.end_date || tStart;
+        if (!tStart && !tEnd) return false;
+        const a = tStart || tEnd;
+        const b = tEnd || tStart;
+        return a <= rangeTo && b >= rangeFrom;
+      });
+    }
+
     function renderList() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const qDigits = q.replace(/[^0-9]/g, '');
@@ -1455,6 +1665,7 @@
           if (!nameMatch && !teamMatch && !phoneTextMatch && !phoneDigitMatch) return false;
         }
 
+        if (!matchesTravelDateFilter(c)) return false;
         if (onlyDotcom && !c.is_dotcom) return false;
         if (onlySmsOptOut && !c.sms_opt_out) return false;
         if (fContacts.size > 0 && !fContacts.has(c.contact_channel || '')) return false;
@@ -2135,37 +2346,50 @@
       });
     }
 
-    function exportCSV() {
+    function exportExcel() {
+      if (!window.XLSX) return alert('엑셀 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
       const exportList = selectedIds.size > 0
         ? customers.filter(c => selectedIds.has(c.id))
         : filteredCustomers;
 
-      const headers = ['성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,여행지역,출발일,도착일,브랜드,메모,닷컴손님,문자거부'];
-      const rows = exportList.map(c => {
+      const headers = [
+        '성함', '생년월일', '연락처', '팀명', '직책', '팀구성',
+        '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입',
+        '선호여행사', '선호하는여행브랜드', '대리점이용횟수', '문자발송예약횟수',
+        '여행지역', '출발일', '도착일', '브랜드', '메모', '닷컴손님', '문자거부'
+      ];
+
+      const dataRows = exportList.map(c => {
         const lt = c.trips[0] || {};
         return [
-          c.name, c.birth_date || '', c.phone,
-          `"${(c.team_name || '').replace(/"/g, '""')}"`,
-          `"${(c.team_role || '').replace(/"/g, '""')}"`,
-          `"${(c.team_type || '').replace(/"/g, '""')}"`,
-          c.contact_channel || '', c.referrer_name || '',
-          c.dept_vip || '', c.hanatour_member ? 'Y' : 'N',
-          `"${c.agencyList.join(', ')}"`, `"${c.brandList.join(', ')}"`,
-          c.visit_count || 1, c.sms_count || 0,
-          `"${(lt.region || '').replace(/"/g, '""')}"`,
+          c.name || '',
+          c.birth_date || '',
+          c.phone || '',
+          c.team_name || '',
+          c.team_role || '',
+          c.team_type || '',
+          c.contact_channel || '',
+          c.referrer_name || '',
+          c.dept_vip || '',
+          c.hanatour_member ? 'Y' : 'N',
+          c.agencyList.join(', '),
+          c.brandList.join(', '),
+          c.visit_count || 1,
+          c.sms_count || 0,
+          lt.region || '',
           lt.start_date || lt.date || '',
           lt.end_date || '',
           lt.brand || '',
-          `"${(c.memo || '').replace(/[\n"]/g, ' ')}"`,
+          c.memo || '',
           c.is_dotcom ? 'Y' : 'N',
           c.sms_opt_out ? 'Y' : 'N'
-        ].join(',');
+        ];
       });
-      const blob = new Blob(['\uFEFF' + headers.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `여행사고객관리_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+      XLSX.utils.book_append_sheet(wb, ws, '고객목록');
+      XLSX.writeFile(wb, `여행사고객관리_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
     function openBulkModal() {
@@ -2179,41 +2403,122 @@
       document.getElementById('bulk-modal').classList.remove('flex');
     }
 
-    function downloadSampleCSV() {
-      const sample = [
-        '성함,생년월일,연락처,팀명,직책,팀구성,방문경로,소개하신분,백화점VIP,하나투어회원가입,선호여행사,선호하는여행브랜드,대리점이용횟수,문자발송예약횟수,여행지역,출발일,도착일,브랜드,메모,닷컴손님,문자거부',
-        '박혜진,720514,010-1234-5678,박혜진님팀,회장님,모임,워크인,,자스민블루,Y,"하나투어, 한진관광","골프, 우리끼리",3,2,"서유럽",2026-10-15,2026-10-22,골프,,N,N',
-        '이영희@,831102,010-9876-5432,이영희님팀,총무님,가족,네이버,,세이지,Y,하나투어,"크루즈, 프리미엄",1,0,"이탈리아, 프랑스",2026-11-20,2026-11-27,크루즈,,Y,Y'
-      ].join('\n');
-      const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = '고객일괄등록_양식.csv';
-      a.click();
+    function downloadSampleExcel() {
+      if (!window.XLSX) return alert('엑셀 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+      const headers = [
+        '성함', '생년월일', '연락처', '팀명', '직책', '팀구성',
+        '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입',
+        '선호여행사', '선호하는여행브랜드', '대리점이용횟수', '문자발송예약횟수',
+        '여행지역', '출발일', '도착일', '브랜드', '메모', '닷컴손님', '문자거부'
+      ];
+      const rows = [
+        ['박혜진', '720514', '010-1234-5678', '박혜진님팀', '회장님', '모임', '워크인', '', '자스민블루', 'Y', '하나투어, 한진관광', '골프, 우리끼리', 3, 2, '서유럽', '2026-10-15', '2026-10-22', '골프', '', 'N', 'N'],
+        ['이영희@', '831102', '010-9876-5432', '이영희님팀', '총무님', '가족', '네이버', '', '세이지', 'Y', '하나투어', '크루즈, 프리미엄', 1, 0, '이탈리아, 프랑스', '2026-11-20', '2026-11-27', '크루즈', '', 'Y', 'Y']
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, '고객일괄등록');
+      XLSX.writeFile(wb, '고객일괄등록_양식.xlsx');
     }
 
-    function parseCSVLine(line) {
-      const res = [];
-      let cur = '', inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          res.push(cur.trim());
-          cur = '';
-        } else {
-          cur += ch;
-        }
+    function normalizePhoneForImport(rawPhone) {
+      const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      if (digits.length === 11 && digits.startsWith('010')) {
+        return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
       }
-      res.push(cur.trim());
-      return res;
+      if (digits.length === 10 && digits.startsWith('01')) {
+        return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+      }
+      return String(rawPhone || '').trim();
     }
 
-    async function processBulkCSV() {
+    function buildRowObjectFromRecord(rec, nameToIdMap, isYes) {
+      const getVal = (...keys) => {
+        for (const k of keys) {
+          if (rec[k] !== undefined && rec[k] !== null && String(rec[k]).trim() !== '') {
+            return String(rec[k]).trim();
+          }
+        }
+        return '';
+      };
+
+      const name = getVal('성함', '이름', 'name');
+      const rawPhone = getVal('연락처', '전화번호', '휴대폰', 'phone');
+      const phone = normalizePhoneForImport(rawPhone);
+      if (!name || !phone) return null;
+
+      const birthRaw = getVal('생년월일', 'birth_date');
+      let bDate = null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(birthRaw)) {
+        bDate = birthRaw;
+      } else if (/^\d{6}$/.test(birthRaw.replace(/[^0-9]/g, ''))) {
+        const p6 = parseBirth6(birthRaw.replace(/[^0-9]/g, ''));
+        if (p6 && !p6.invalid) bDate = p6.birth_date;
+      }
+
+      const teamName = normalizeTeamName(getVal('팀명', '그룹', 'team_name')) || null;
+      const teamRole = getVal('직책', 'team_role') || null;
+      const teamType = getVal('팀구성', 'team_type') || null;
+      const contactCh = getVal('방문경로', 'contact_channel') || null;
+      const refName = contactCh === '지인소개' ? (getVal('소개하신분', 'referrer_name') || null) : null;
+      const vipCandidate = getVal('백화점VIP', 'dept_vip');
+      const vipVal = VIP_OPTIONS.includes(vipCandidate) ? vipCandidate : '';
+      const hanaRaw = getVal('하나투어회원가입', 'hanatour_member');
+      const agencyRaw = getVal('선호여행사', 'used_agencies');
+      const styleRaw = getVal('선호하는여행브랜드', 'preferred_styles');
+      const visitRaw = getVal('대리점이용횟수', 'visit_count');
+      const smsRaw = getVal('문자발송예약횟수', 'sms_count');
+
+      const region = getVal('여행지역', '이전여행지역', 'destinations');
+      const startDate = normalizeDateStr(getVal('출발일', '이전여행날짜', 'start_date', 'last_travel_date'));
+      const endDate = normalizeDateStr(getVal('도착일', 'end_date'));
+      const brand = getVal('브랜드', 'brand');
+      const memoVal = getVal('메모', 'memo');
+      const dotcomRaw = getVal('닷컴손님', 'is_dotcom');
+      const optOutRaw = getVal('문자거부', '거부유무', 'sms_opt_out');
+
+      const cleanStyleList = (styleRaw || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(b => b && b !== '허니문');
+
+      const trips = (region || startDate || endDate)
+        ? [normalizeTripItem({ region, start_date: startDate, end_date: endDate, brand })]
+        : [];
+
+      const dotcomFlag = isYes(dotcomRaw) || name.includes('@');
+      const optOutFlag = isYes(optOutRaw);
+
+      return {
+        name,
+        birth_date: bDate,
+        birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null,
+        phone,
+        team_name: teamName,
+        team_role: teamRole,
+        team_type: teamType,
+        contact_channel: contactCh,
+        referrer_name: refName,
+        referrer_id: refName ? (nameToIdMap.get(refName.trim()) || null) : null,
+        dept_vip: vipVal,
+        hanatour_member: isYes(hanaRaw),
+        is_dotcom: dotcomFlag,
+        sms_opt_out: optOutFlag,
+        used_agencies: agencyRaw || null,
+        preferred_styles: cleanStyleList.join(', ') || null,
+        visit_count: parseInt(visitRaw, 10) || 1,
+        sms_count: parseInt(smsRaw, 10) || 0,
+        travel_history: trips,
+        destinations: region || null,
+        last_travel_date: startDate || null,
+        memo: memoVal || null
+      };
+    }
+
+    async function processBulkExcel() {
       const file = document.getElementById('bulk-file').files[0];
-      if (!file) return alert('CSV 파일을 먼저 선택해 주세요.');
+      if (!file) return alert('엑셀(.xlsx, .xls) 또는 CSV 파일을 먼저 선택해 주세요.');
+      if (!window.XLSX) return alert('엑셀 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
 
       const btn = document.getElementById('btn-bulk-start');
       const wrap = document.getElementById('bulk-progress-wrap');
@@ -2226,22 +2531,15 @@
       statusTxt.textContent = '파일 읽는 중...';
 
       const buf = await file.arrayBuffer();
-      let text = '';
-      try {
-        text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
-      } catch {
-        text = new TextDecoder('euc-kr').decode(buf);
-      }
+      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+      const firstSheetName = wb.SheetNames[0];
+      const ws = wb.Sheets[firstSheetName];
+      const rawRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
 
-      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) {
+      if (!rawRows || rawRows.length === 0) {
         btn.disabled = false;
         return alert('등록할 데이터가 없습니다.');
       }
-
-      const headerCols = parseCSVLine(lines[0]);
-      const hasTeamCols = headerCols.includes('팀명') || headerCols.includes('직책') || headerCols.includes('팀구성');
-      const hasEndDateCol = headerCols.includes('도착일');
 
       const existingMap = new Map();
       const nameToIdMap = new Map();
@@ -2254,113 +2552,13 @@
       const toInsert = [];
       const toUpdate = [];
       let skipped = 0;
-      const isYes = v => ['Y', 'y', '예', 'O', 'o', 'TRUE', 'true', '1'].includes((v || '').trim());
+      const isYes = v => ['Y', 'y', '예', 'O', 'o', 'TRUE', 'true', '1', '거부', '수신거부'].includes(String(v || '').trim());
 
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i]);
-        const name = cols[0];
-        const phone = cols[2];
-        if (!name || !phone) continue;
+      for (const rec of rawRows) {
+        const rowObj = buildRowObjectFromRecord(rec, nameToIdMap, isYes);
+        if (!rowObj) continue;
 
-        const normPhone = phone.replace(/[^0-9]/g, '');
-        let bDate = null;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(cols[1])) {
-          bDate = cols[1];
-        } else if (/^\d{6}$/.test((cols[1] || '').trim())) {
-          const p6 = parseBirth6(cols[1].trim());
-          if (p6 && !p6.invalid) bDate = p6.birth_date;
-        }
-
-        let teamName = null, teamRole = null, teamType = null;
-        let contactCh = null, refName = null, vipVal = '', hanaRaw = '', agencyRaw = '', styleRaw = '';
-        let visitRaw = '', smsRaw = '', region = '', startDate = '', endDate = '', brand = '', memoVal = '', dotcomRaw = '', optOutRaw = '';
-
-        if (hasTeamCols && hasEndDateCol) {
-          teamName = normalizeTeamName(cols[3]) || null;
-          teamRole = cols[4] || null;
-          teamType = cols[5] || null;
-          contactCh = cols[6] || null;
-          refName = contactCh === '지인소개' ? (cols[7] || null) : null;
-          vipVal = VIP_OPTIONS.includes(cols[8]) ? cols[8] : '';
-          hanaRaw = cols[9];
-          agencyRaw = cols[10];
-          styleRaw = cols[11];
-          visitRaw = cols[12];
-          smsRaw = cols[13];
-          region = cols[14] || '';
-          startDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[15]) ? cols[15] : '';
-          endDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[16]) ? cols[16] : '';
-          brand = cols[17] || '';
-          memoVal = cols[18] || '';
-          dotcomRaw = cols[19];
-          optOutRaw = cols[20];
-        } else if (hasTeamCols) {
-          teamName = normalizeTeamName(cols[3]) || null;
-          teamRole = cols[4] || null;
-          teamType = cols[5] || null;
-          contactCh = cols[6] || null;
-          refName = contactCh === '지인소개' ? (cols[7] || null) : null;
-          vipVal = VIP_OPTIONS.includes(cols[8]) ? cols[8] : '';
-          hanaRaw = cols[9];
-          agencyRaw = cols[10];
-          styleRaw = cols[11];
-          visitRaw = cols[12];
-          smsRaw = cols[13];
-          region = cols[14] || '';
-          startDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[15]) ? cols[15] : '';
-          brand = cols[16] || '';
-          memoVal = cols[17] || '';
-          dotcomRaw = cols[18];
-          optOutRaw = cols[19];
-        } else {
-          contactCh = cols[3] || null;
-          refName = contactCh === '지인소개' ? (cols[4] || null) : null;
-          vipVal = VIP_OPTIONS.includes(cols[5]) ? cols[5] : '';
-          hanaRaw = cols[6];
-          agencyRaw = cols[7];
-          styleRaw = cols[8];
-          visitRaw = cols[9];
-          smsRaw = cols[10];
-          region = cols[11] || '';
-          startDate = /^\d{4}-\d{2}-\d{2}$/.test(cols[12]) ? cols[12] : '';
-          brand = cols[13] || '';
-          memoVal = cols[14] || '';
-          dotcomRaw = cols[15];
-          optOutRaw = cols[16];
-        }
-
-        const cleanStyleList = (styleRaw || '').split(',').map(s => s.trim()).filter(b => b && b !== '허니문');
-        const trips = (region || startDate || endDate)
-          ? [normalizeTripItem({ region, start_date: startDate, end_date: endDate, brand })]
-          : [];
-        const dotcomFlag = isYes(dotcomRaw) || name.includes('@');
-        const optOutFlag = isYes(optOutRaw);
-
-        const rowObj = {
-          name,
-          birth_date: bDate,
-          birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null,
-          phone,
-          team_name: teamName,
-          team_role: teamRole,
-          team_type: teamType,
-          contact_channel: contactCh,
-          referrer_name: refName,
-          referrer_id: refName ? (nameToIdMap.get(refName.trim()) || null) : null,
-          dept_vip: vipVal,
-          hanatour_member: isYes(hanaRaw),
-          used_agencies: agencyRaw || null,
-          preferred_styles: cleanStyleList.join(', ') || null,
-          visit_count: parseInt(visitRaw, 10) || 1,
-          sms_count: parseInt(smsRaw, 10) || 0,
-          travel_history: trips,
-          destinations: region || null,
-          last_travel_date: startDate || null,
-          memo: memoVal || null,
-          is_dotcom: dotcomFlag,
-          sms_opt_out: optOutFlag
-        };
-
+        const normPhone = rowObj.phone.replace(/[^0-9]/g, '');
         if (existingMap.has(normPhone)) {
           if (dupMode === 'update') toUpdate.push({ id: existingMap.get(normPhone), ...rowObj });
           else skipped++;
