@@ -57,6 +57,7 @@
             <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">도착</span>
             <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">잔금결제(D-40)</span>
             <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">준비물(D-14)</span>
+            <span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[11px] font-bold">현금영수증(D-3)</span>
             <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">안내문(D-2)</span>
             <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold">좌석선택(LCC 24h전)</span>
             <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">오늘</span>
@@ -121,7 +122,7 @@
           <select id="booking-filter-manager" onchange="renderBookingsList()" class="px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white font-medium"><option value="">전체 담당자</option><option value="김선우">김선우</option><option value="김선동">김선동</option></select>
           <select id="booking-filter-agency" onchange="renderBookingsList()" class="px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white font-medium"><option value="">전체 여행사</option><option value="하나투어">하나투어</option><option value="한진관광">한진관광</option><option value="롯데관광">롯데관광</option></select>
           <select id="booking-filter-airline" onchange="renderBookingsList()" class="px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white font-medium"><option value="">전체 항공사</option><option value="KE">KE</option><option value="LJ">LJ</option><option value="7C">7C</option><option value="TW">TW</option><option value="ZE">ZE</option></select>
-          <select id="booking-filter-status" onchange="renderBookingsList()" class="px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white font-medium"><option value="">전체 진행상태</option><option value="confirmed">출발확정</option><option value="deposit_paid">계약금</option><option value="full_paid">완납</option><option value="review_done">후기작성</option></select>
+          <select id="booking-filter-status" onchange="renderBookingsList()" class="px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white font-medium"><option value="">전체 진행상태</option><option value="confirmed">출발확정</option><option value="deposit_paid">계약금</option><option value="full_paid">완납</option><option value="review_done">후기작성</option><option value="cash_receipt">현금영수증</option></select>
           <span class="text-slate-400 ml-auto hidden md:inline">예약 행 클릭 시 상세 수정 · 수익 계산 확인</span>
         </div>
       </div>
@@ -158,19 +159,28 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 items-start">
-        <aside class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3 text-xs">
-          <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-            <div class="flex items-center gap-1.5"><h2 class="text-xs font-bold text-slate-800">상세조건</h2><span id="active-filter-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">0</span></div>
-            <button type="button" id="reset-all-btn" onclick="resetFilters()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">초기화</button>
+        <!-- 상세조건: 작은 화면에서는 기본 접힘, 전체화면(lg↑)에서는 바로 노출 -->
+        <aside class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm text-xs">
+          <div class="flex items-center justify-between lg:pb-2 lg:border-b lg:border-slate-200">
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-xs font-bold text-slate-800">상세조건</h2>
+              <span id="active-filter-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="reset-all-btn" onclick="resetFilters()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">초기화</button>
+              <button type="button" id="toggle-filter-btn" onclick="toggleMobileFilters()" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">펼치기 ▾</button>
+            </div>
           </div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">담당자</label><div id="filter-manager-checks" class="flex flex-wrap gap-1"></div></div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">선호 여행 브랜드</label><div id="filter-brand-checks" class="flex flex-wrap gap-1"></div></div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">문자 발송 횟수</label><div id="filter-sms-checks" class="flex flex-wrap gap-1"></div></div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">방문경로</label><div id="filter-contact-checks" class="flex flex-wrap gap-1"></div></div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">연령대</label><div id="filter-age-group-checks" class="flex flex-wrap gap-1"></div></div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">백화점VIP</label><div id="filter-vip-checks" class="flex flex-wrap gap-1"></div></div>
-          <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">유형</label><div id="filter-dotcom-checks" class="flex flex-wrap gap-1"></div></div>
-          <div><label class="block font-bold text-slate-700 mb-1.5">문자</label><div id="filter-sms-optout-checks" class="flex flex-wrap gap-1"></div></div>
+          <div id="filter-sidebar-body" class="hidden lg:block space-y-3 pt-3 lg:pt-2.5 mt-2 lg:mt-0 border-t lg:border-t-0 border-slate-100">
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">담당자</label><div id="filter-manager-checks" class="flex flex-wrap gap-1"></div></div>
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">선호 여행 브랜드</label><div id="filter-brand-checks" class="flex flex-wrap gap-1"></div></div>
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">문자 발송 횟수</label><div id="filter-sms-checks" class="flex flex-wrap gap-1"></div></div>
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">방문경로</label><div id="filter-contact-checks" class="flex flex-wrap gap-1"></div></div>
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">연령대</label><div id="filter-age-group-checks" class="flex flex-wrap gap-1"></div></div>
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">백화점VIP</label><div id="filter-vip-checks" class="flex flex-wrap gap-1"></div></div>
+            <div class="pb-2.5 border-b border-slate-100"><label class="block font-bold text-slate-700 mb-1.5">유형</label><div id="filter-dotcom-checks" class="flex flex-wrap gap-1"></div></div>
+            <div><label class="block font-bold text-slate-700 mb-1.5">문자</label><div id="filter-sms-optout-checks" class="flex flex-wrap gap-1"></div></div>
+          </div>
         </aside>
 
         <main class="space-y-3 min-w-0">
@@ -279,7 +289,7 @@
     </div>
   </div>
 
-  <!-- 2. 신규 고객 / 수정 모달 -->
+  <!-- 2. 신규 고객 / 수정 모달 (기존 방식 유지) -->
   <div id="edit-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 md:p-4 z-50">
     <div class="bg-white w-full max-w-2xl rounded-2xl p-5 md:p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center pb-3 border-b mb-4"><h2 id="edit-modal-title" class="text-lg font-bold text-slate-900">신규 고객 등록</h2><button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button></div>
@@ -400,8 +410,8 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
           <span class="block text-xs font-extrabold text-slate-900">3. 금액 및 순 수익 계산</span>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">1인 상품가</label><input id="b-unit-price" type="number" min="0" step="100" value="0" oninput="recalcBookingProfit()" class="w-full px-2.5 py-1.5 border rounded-xl bg-white" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">1인 커미션</label><input id="b-comm-value" type="number" min="0" step="100" value="0" oninput="recalcBookingProfit()" class="w-full px-2.5 py-1.5 border rounded-xl bg-white" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">1인 상품가 (순매출액)</label><input id="b-unit-price" type="number" min="0" step="100" value="0" oninput="recalcBookingProfit()" class="w-full px-2.5 py-1.5 border rounded-xl bg-white" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">1인 커미션 (수수료)</label><input id="b-comm-value" type="number" min="0" step="100" value="0" oninput="recalcBookingProfit()" class="w-full px-2.5 py-1.5 border rounded-xl bg-white" /></div>
             <div>
               <div class="flex items-center justify-between mb-1"><label class="text-[11px] font-semibold text-slate-600">할인금액</label><select id="b-disc-basis" onchange="recalcBookingProfit()" class="px-1.5 py-0.5 border rounded text-[10px] bg-slate-50 font-semibold"><option value="total">전체 할인</option><option value="per_person">1인당 할인</option></select></div>
               <input id="b-disc-value" type="number" min="0" step="100" value="0" oninput="recalcBookingProfit()" class="w-full px-2.5 py-1.5 border rounded-xl bg-white" />
@@ -418,13 +428,19 @@
         <!-- 4. 진행상태 및 추가 정보 -->
         <div class="bg-slate-50/60 border border-slate-200 rounded-2xl p-3.5 space-y-3">
           <span class="block text-xs font-extrabold text-slate-900">4. 진행상태 및 추가 정보</span>
-          <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
             <span class="block font-bold text-slate-700">진행상태</span>
-            <div class="flex flex-wrap gap-3">
+            <div class="flex flex-wrap items-center gap-3">
               <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700"><input id="b-st-confirmed" type="checkbox" class="w-3.5 h-3.5 rounded text-blue-600" /><span>출발확정</span></label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700"><input id="b-st-deposit" type="checkbox" class="w-3.5 h-3.5 rounded text-blue-600" /><span>계약금</span></label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700"><input id="b-st-paid" type="checkbox" class="w-3.5 h-3.5 rounded text-blue-600" /><span>완납</span></label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700"><input id="b-st-review" type="checkbox" class="w-3.5 h-3.5 rounded text-blue-600" /><span>후기작성</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-pink-700"><input id="b-st-cash-receipt" type="checkbox" onchange="toggleCashReceiptPhone()" class="w-3.5 h-3.5 rounded text-pink-600" /><span>현금영수증 신청</span></label>
+            </div>
+            <div id="b-cash-receipt-phone-wrap" class="hidden pt-1 flex items-center gap-2">
+              <label class="text-[11px] font-bold text-pink-800 shrink-0">현금영수증 휴대폰번호</label>
+              <input id="b-cash-receipt-phone" type="tel" inputmode="numeric" value="010-" oninput="formatPhoneInput(this)" onfocus="moveCursorToEnd(this)" placeholder="010-0000-0000" class="w-48 px-2.5 py-1 border border-pink-200 rounded-lg bg-pink-50/40 text-xs font-medium" />
+              <span class="text-[10px] text-slate-400">(출발 3일 전 달력 표시)</span>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -495,6 +511,7 @@
       '도착': { chip: 'bg-amber-100 text-amber-900 border-amber-200', tag: 'bg-amber-100 text-amber-800' },
       '잔금결제': { chip: 'bg-purple-100 text-purple-900 border-purple-200', tag: 'bg-purple-100 text-purple-800' },
       '준비물': { chip: 'bg-emerald-100 text-emerald-900 border-emerald-200', tag: 'bg-emerald-100 text-emerald-800' },
+      '현금영수증': { chip: 'bg-pink-100 text-pink-900 border-pink-200', tag: 'bg-pink-100 text-pink-800' },
       '안내문': { chip: 'bg-indigo-100 text-indigo-900 border-indigo-200', tag: 'bg-indigo-100 text-indigo-800' },
       '좌석선택': { chip: 'bg-teal-100 text-teal-900 border-teal-200', tag: 'bg-teal-100 text-teal-800' }
     };
@@ -519,6 +536,24 @@
 
     function escapeHtml(str) { return str === null || str === undefined ? '' : String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function formatKrw(num) { return Math.round(Number(num || 0)).toLocaleString() + '원'; }
+
+    function toggleMobileFilters() {
+      const body = document.getElementById('filter-sidebar-body');
+      const btn = document.getElementById('toggle-filter-btn');
+      const isHidden = body.classList.toggle('hidden');
+      btn.textContent = isHidden ? '펼치기 ▾' : '접기 ▴';
+    }
+
+    function toggleCashReceiptPhone() {
+      const chk = document.getElementById('b-st-cash-receipt').checked;
+      const wrap = document.getElementById('b-cash-receipt-phone-wrap');
+      wrap.classList.toggle('hidden', !chk);
+      if (chk) {
+        const inp = document.getElementById('b-cash-receipt-phone');
+        const rep = bTravelers.find(t => t.isRep) || bTravelers[0];
+        if ((!inp.value || inp.value === '010-') && rep?.phone && rep.phone !== '010-') inp.value = rep.phone;
+      }
+    }
 
     function computeTripFinancials(t) {
       const headcount = Math.max(1, parseInt(t.headcount || 1, 10) || 1);
@@ -553,6 +588,7 @@
         booker_name: (t.booker_name || '').trim(), booking_code: (t.booking_code || '').trim(), product_code: (t.product_code || '').trim(),
         headcount: Math.max(1, parseInt(t.headcount || 1, 10) || 1),
         confirmed: !!t.confirmed, deposit_paid: !!t.deposit_paid, full_paid: !!t.full_paid, review_done: !!t.review_done,
+        cash_receipt: !!t.cash_receipt, cash_receipt_phone: (t.cash_receipt_phone || '').trim(),
         unit_price: Math.max(0, Number(t.unit_price || 0)), comm_value: Math.max(0, Number(t.comm_value || 0)),
         disc_basis: t.disc_basis === 'per_person' ? 'per_person' : 'total', disc_value: Math.max(0, Number(t.disc_value || 0)),
         start_date: start, end_date: end, start_time: (t.start_time || '').trim(), end_time: (t.end_time || '').trim(), date: start
@@ -569,7 +605,13 @@
       return customers.filter(x => (excludeId === null || String(x.id) !== String(excludeId)) && (x.trips || []).some(t => (t.booking_code || '').trim() === c));
     }
     function getStatusBadgesHtml(t) {
-      const a = [{ l: '출발확정', on: !!t.confirmed, c: 'bg-blue-100 text-blue-800 border-blue-200' }, { l: '계약금', on: !!t.deposit_paid, c: 'bg-amber-100 text-amber-800 border-amber-200' }, { l: '완납', on: !!t.full_paid, c: 'bg-emerald-100 text-emerald-800 border-emerald-200' }, { l: '후기작성', on: !!t.review_done, c: 'bg-purple-100 text-purple-800 border-purple-200' }].filter(x => x.on);
+      const a = [
+        { l: '출발확정', on: !!t.confirmed, c: 'bg-blue-100 text-blue-800 border-blue-200' },
+        { l: '계약금', on: !!t.deposit_paid, c: 'bg-amber-100 text-amber-800 border-amber-200' },
+        { l: '완납', on: !!t.full_paid, c: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+        { l: '후기작성', on: !!t.review_done, c: 'bg-purple-100 text-purple-800 border-purple-200' },
+        { l: '현금영수증', on: !!t.cash_receipt, c: 'bg-pink-100 text-pink-800 border-pink-200' }
+      ].filter(x => x.on);
       return a.length ? a.map(x => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${x.c}">${x.l}</span>`).join(' ') : '<span class="text-[11px] text-slate-400">미체크</span>';
     }
     function getSmsBucket(n) { n = Number(n || 0); return n <= 0 ? '0' : (n <= 2 ? '1~2' : (n <= 5 ? '3~5' : '6회이상')); }
@@ -664,7 +706,7 @@
       }).join('');
     }
 
-    // OCR 캡처 인식
+    // OCR 캡처 인식 (순매출액 -> 상품가, 수수료 % 뒤 숫자 -> 커미션, 예약자 -> 대표자, 예약목록 -> 동행자 일괄 병합)
     function setOcrImageDataUrl(u) { pendingOcrImageUrl = u; document.getElementById('ocr-preview-wrap').classList.remove('hidden'); document.getElementById('ocr-preview-img').src = u; document.getElementById('ocr-status-text').textContent = '이미지가 준비되었습니다.'; document.getElementById('btn-ocr-run').disabled = false; }
     function handleOcrPaste(e) {
       for (const it of (e.clipboardData?.items || [])) {
@@ -688,10 +730,30 @@
       const hc = text.match(/(?:총\s*|예약인원\s*)(\d{1,2})\s*명/);
       let region = (text.match(/\]\s*([가-힣]+(?:\/[가-힣]+)*)\s+\d+일/) || [])[1] || '';
       if (!region) region = ['후쿠오카', '오사카', '도쿄', '삿포로', '다낭', '나트랑', '방콕', '푸꾸옥', '세부', '보라카이', '대만', '타이베이', '괌', '사이판', '하와이', '서유럽', '동유럽', '튀르키예'].find(c => text.includes(c)) || '';
-      let unitPrice = 0, commVal = 0;
-      const cm = text.match(/\d+(?:\.\d+)?%\s*\/\s*(\d{1,3}(?:,\d{3})+)/); if (cm) commVal = parseInt(cm[1].replace(/,/g, ''), 10);
-      const pm = text.match(/(?:상품가격|순매출액)[^\d]*(\d{1,3}(?:,\d{3})+)/); if (pm) unitPrice = parseInt(pm[1].replace(/,/g, ''), 10);
-      if (!unitPrice) { const ns = [...text.matchAll(/(\d{1,3}(?:,\d{3})+)\s*원?/g)].map(m => parseInt(m[1].replace(/,/g, ''), 10)).filter(n => n >= 100000); unitPrice = ns[1] || ns[0] || 0; }
+
+      // 1인 커미션: 수수료 줄의 퍼센티지 뒤 숫자 (예: 9.0% / 44,091)
+      let commVal = 0;
+      const commMatch = text.match(/\d+(?:\.\d+)?%\s*\/\s*(\d{1,3}(?:,\d{3})+)/);
+      if (commMatch) commVal = parseInt(commMatch[1].replace(/,/g, ''), 10);
+
+      // 1인 상품가: 순매출액 우선 추출 (성인/ 행의 마지막 큰 금액 또는 순매출액 키워드)
+      let unitPrice = 0;
+      const netMatch = text.match(/순매출액[^\d]*(\d{1,3}(?:,\d{3})+)/);
+      if (netMatch) unitPrice = parseInt(netMatch[1].replace(/,/g, ''), 10);
+      if (!unitPrice) {
+        const adultLine = lines.find(l => l.includes('성인/'));
+        if (adultLine) {
+          const rowNums = [...adultLine.matchAll(/(\d{1,3}(?:,\d{3})+)/g)].map(m => parseInt(m[1].replace(/,/g, ''), 10)).filter(n => n >= 50000);
+          if (rowNums.length) unitPrice = rowNums[rowNums.length - 1];
+        }
+      }
+
+      // 예약자(대표자) 이름/연락처 추출
+      let repName = '', repPhone = '';
+      const repM = text.match(/예약자(?:\s*\(한글성명\))?[\s:=-]*([가-힣]{2,4})(?:[\s(]*(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}))?/);
+      if (repM) { repName = repM[1].trim(); if (repM[2]) repPhone = formatPhoneStr(repM[2]); }
+
+      // 예약목록 여행자 전원 추출
       const travelers = [], seen = new Set();
       for (const ln of lines) {
         const phM = ln.match(/(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4})/), bdM = ln.match(/\b((?:19|20)\d{2})[-./](\d{2})[-./](\d{2})\b/);
@@ -700,11 +762,32 @@
           if (!name || ['성인', '아동', '유아', '여자', '남자', '휴대폰', '고객', '개인', '예약자'].includes(name)) continue;
           const phone = phM ? formatPhoneStr(phM[1]) : '010-', birth6 = bdM ? (bdM[1].slice(2) + bdM[2] + bdM[3]) : '';
           const key = phone !== '010-' ? phone : `${name}_${birth6}`;
-          if (!seen.has(key)) { seen.add(key); travelers.push({ name, birth6, phone, isRep: travelers.length === 0 }); }
+          if (!seen.has(key)) { seen.add(key); travelers.push({ name, birth6, phone, isRep: false }); }
         }
       }
-      return { region, brand: BRANDS.find(b => text.includes(b)) || '', agency: text.includes('한진') ? '한진관광' : (text.includes('롯데') ? '롯데관광' : '하나투어'), airline: airlineM ? airlineM[1] : '', manager, confirmed, startDate: useD[0]?.date || '', startTime: useD[0]?.time || '', endDate: useD[1]?.date || useD[0]?.date || '', endTime: useD[1]?.time || '', bookingCode: bookCode ? bookCode[1].trim() : '', productCode: prodCode ? prodCode[1].trim() : '', headcount: hc ? Math.max(1, parseInt(hc[1], 10)) : travelers.length, unitPrice, commVal, travelers };
+      if (repName && !travelers.some(t => t.name === repName)) {
+        travelers.unshift({ name: repName, birth6: '', phone: repPhone || '010-', isRep: true });
+      }
+      return { region, brand: BRANDS.find(b => text.includes(b)) || '', agency: text.includes('한진') ? '한진관광' : (text.includes('롯데') ? '롯데관광' : '하나투어'), airline: airlineM ? airlineM[1] : '', manager, confirmed, startDate: useD[0]?.date || '', startTime: useD[0]?.time || '', endDate: useD[1]?.date || useD[0]?.date || '', endTime: useD[1]?.time || '', bookingCode: bookCode ? bookCode[1].trim() : '', productCode: prodCode ? prodCode[1].trim() : '', headcount: hc ? Math.max(1, parseInt(hc[1], 10)) : travelers.length, unitPrice, commVal, repName, travelers };
     }
+
+    function mergeParsedTravelers(newList, repName = '') {
+      const merged = bTravelers.filter(t => t.name.trim() || (t.phone && t.phone !== '010-'));
+      newList.forEach(nt => {
+        const idx = merged.findIndex(et => (et.name && nt.name && et.name === nt.name) || (et.phone !== '010-' && nt.phone !== '010-' && et.phone === nt.phone));
+        if (idx >= 0) {
+          if (!merged[idx].birth6 && nt.birth6) merged[idx].birth6 = nt.birth6;
+          if ((merged[idx].phone === '010-' || !merged[idx].phone) && nt.phone !== '010-') merged[idx].phone = nt.phone;
+        } else merged.push({ ...nt });
+      });
+      if (merged.length) {
+        const repIdx = repName ? merged.findIndex(t => t.name === repName) : merged.findIndex(t => t.isRep);
+        const finalRep = repIdx >= 0 ? repIdx : 0;
+        merged.forEach((t, i) => t.isRep = (i === finalRep));
+        bTravelers = merged;
+      }
+    }
+
     async function runOcrOnCurrentImage() {
       if (!pendingOcrImageUrl || !window.Tesseract) return alert('이미지나 OCR 라이브러리가 준비되지 않았습니다.');
       const st = document.getElementById('ocr-status-text'), raw = document.getElementById('ocr-raw-text'), btn = document.getElementById('btn-ocr-run');
@@ -725,10 +808,13 @@
         if (p.confirmed) document.getElementById('b-st-confirmed').checked = true;
         if (p.unitPrice > 0) document.getElementById('b-unit-price').value = p.unitPrice;
         if (p.commVal > 0) document.getElementById('b-comm-value').value = p.commVal;
-        if (p.travelers.length) { bTravelers = p.travelers; document.getElementById('b-headcount').value = Math.max(p.headcount, p.travelers.length); onHeadcountChange(); renderTravelersInputs(); }
-        else if (p.headcount > 0) { document.getElementById('b-headcount').value = p.headcount; onHeadcountChange(); }
+        if (p.travelers.length) {
+          mergeParsedTravelers(p.travelers, p.repName);
+          document.getElementById('b-headcount').value = Math.max(p.headcount, bTravelers.length);
+          onHeadcountChange(); renderTravelersInputs();
+        } else if (p.headcount > 0) { document.getElementById('b-headcount').value = p.headcount; onHeadcountChange(); }
         renderBookingPills(); recalcBookingProfit();
-        st.textContent = `자동 인식 완료! (여행자 ${p.travelers.length}명) 확인 후 저장하세요.`;
+        st.textContent = `자동 인식 완료! (총 여행자 ${bTravelers.filter(t => t.name).length}명) 확인 후 저장하세요.`;
       } catch (err) { st.textContent = '인식 오류: ' + err.message; }
       finally { btn.disabled = false; }
     }
@@ -784,7 +870,7 @@
       if (!searchStartDate) { h.textContent = '1) 출발일을 클릭하세요'; p.textContent = ''; } else if (!searchEndDate) { h.textContent = '2) 도착일을 클릭하세요'; p.textContent = `출발: ${searchStartDate}`; } else { h.textContent = '검색 기간 선택 완료'; p.textContent = `${searchStartDate} ~ ${searchEndDate}`; }
     }
 
-    // 홈: 일정 달력
+    // 홈: 일정 달력 (현금영수증 D-3 포함)
     function shiftBigScheduleMonth(d) { bigCalMonth += d; while (bigCalMonth < 0) { bigCalMonth += 12; bigCalYear--; } while (bigCalMonth > 11) { bigCalMonth -= 12; bigCalYear++; } renderBigScheduleCalendar(); }
     function goBigScheduleToday() { const t = getLocalTodayIso(); bigCalYear = parseInt(t.slice(0, 4), 10); bigCalMonth = parseInt(t.slice(5, 7), 10) - 1; selectedScheduleDate = t; renderBigScheduleCalendar(); }
     function selectScheduleDay(iso) { selectedScheduleDate = iso; renderBigScheduleCalendar(); }
@@ -799,6 +885,7 @@
             push(s, { type: '출발', customer: c, trip: t, tripIdx: idx, timeNote: t.start_time || '' });
             push(addDaysToIso(s, -40), { type: '잔금결제', customer: c, trip: t, tripIdx: idx, timeNote: '' });
             push(addDaysToIso(s, -14), { type: '준비물', customer: c, trip: t, tripIdx: idx, timeNote: '' });
+            if (t.cash_receipt) push(addDaysToIso(s, -3), { type: '현금영수증', customer: c, trip: t, tripIdx: idx, timeNote: t.cash_receipt_phone || '' });
             push(addDaysToIso(s, -2), { type: '안내문', customer: c, trip: t, tripIdx: idx, timeNote: '' });
             if (LCC_AIRLINES.has(t.airline)) push(addDaysToIso(s, -1), { type: '좌석선택', customer: c, trip: t, tripIdx: idx, timeNote: t.start_time || '' });
           }
@@ -949,6 +1036,8 @@
       pendingOcrImageUrl = ''; document.getElementById('ocr-preview-wrap').classList.add('hidden'); document.getElementById('ocr-preview-img').src = ''; document.getElementById('ocr-raw-text').textContent = ''; document.getElementById('btn-ocr-run').disabled = true;
       bAgency = '하나투어'; bAirline = ''; bStartDate = ''; bEndDate = ''; bManager = ''; bContact = ''; bVip = ''; bBrands.clear();
       bTravelers = [{ name: '', birth6: '', phone: '010-', isRep: true }];
+      document.getElementById('b-cash-receipt-phone').value = '010-';
+      document.getElementById('b-cash-receipt-phone-wrap').classList.add('hidden');
 
       if (customerId !== null && tripIndex >= 0) {
         const c = customers.find(x => x.id === customerId);
@@ -959,6 +1048,9 @@
           document.getElementById('b-region').value = t.region || ''; document.getElementById('b-start-time').value = t.start_time || ''; document.getElementById('b-end-time').value = t.end_time || '';
           document.getElementById('b-booking-code').value = t.booking_code || ''; document.getElementById('b-product-code').value = t.product_code || ''; document.getElementById('b-headcount').value = t.headcount || 1;
           document.getElementById('b-st-confirmed').checked = !!t.confirmed; document.getElementById('b-st-deposit').checked = !!t.deposit_paid; document.getElementById('b-st-paid').checked = !!t.full_paid; document.getElementById('b-st-review').checked = !!t.review_done;
+          document.getElementById('b-st-cash-receipt').checked = !!t.cash_receipt;
+          document.getElementById('b-cash-receipt-phone').value = t.cash_receipt_phone || c.phone || '010-';
+          document.getElementById('b-cash-receipt-phone-wrap').classList.toggle('hidden', !t.cash_receipt);
           document.getElementById('b-unit-price').value = t.unit_price || 0; document.getElementById('b-comm-value').value = t.comm_value || 0; document.getElementById('b-disc-basis').value = t.disc_basis || 'total'; document.getElementById('b-disc-value').value = t.disc_value || 0;
           document.getElementById('b-referrer-input').value = c.referrer_name || ''; document.getElementById('b-hanatour').checked = !!c.hanatour_member; document.getElementById('b-memo').value = c.memo || '';
           const y6 = (c.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(c.birth_date)) ? (c.birth_date.slice(2, 4) + c.birth_date.slice(5, 7) + c.birth_date.slice(8, 10)) : '';
@@ -981,12 +1073,15 @@
         if (tr.birth6 && tr.birth6.length > 0) { const p = parseBirth6(tr.birth6); if (!p || p.invalid) return alert(`${tr.name}님의 생년월일은 6자리 숫자로 입력해 주세요.`); }
       }
       const rep = bTravelers.find(t => t.isRep) || bTravelers[0];
+      const cashReceiptChecked = document.getElementById('b-st-cash-receipt').checked;
+      const cashReceiptPhone = cashReceiptChecked ? document.getElementById('b-cash-receipt-phone').value.trim() : '';
       const baseTrip = normalizeTripItem({
         agency: bAgency, airline: bAirline, region: document.getElementById('b-region').value.trim(), brand: document.getElementById('b-brand').value,
         start_date: bStartDate, end_date: bEndDate || bStartDate, start_time: document.getElementById('b-start-time').value, end_time: document.getElementById('b-end-time').value,
         booker_name: rep ? rep.name.trim() : '', booking_code: document.getElementById('b-booking-code').value.trim(), product_code: document.getElementById('b-product-code').value.trim(),
         headcount: Math.max(1, parseInt(document.getElementById('b-headcount').value || 1, 10) || 1),
         confirmed: document.getElementById('b-st-confirmed').checked, deposit_paid: document.getElementById('b-st-deposit').checked, full_paid: document.getElementById('b-st-paid').checked, review_done: document.getElementById('b-st-review').checked,
+        cash_receipt: cashReceiptChecked, cash_receipt_phone: cashReceiptPhone,
         unit_price: Math.max(0, Number(document.getElementById('b-unit-price').value || 0)), comm_value: Math.max(0, Number(document.getElementById('b-comm-value').value || 0)),
         disc_basis: document.getElementById('b-disc-basis').value, disc_value: Math.max(0, Number(document.getElementById('b-disc-value').value || 0))
       });
@@ -1277,16 +1372,16 @@
     function exportExcel() {
       if (!window.XLSX) return alert('엑셀 라이브러리를 불러오지 못했습니다.');
       const list = selectedIds.size > 0 ? customers.filter(c => selectedIds.has(c.id)) : filteredCustomers;
-      const headers = ['성함', '생년월일', '연락처', '담당자', '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입', '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수', '여행지역', '출발일', '출발시간', '도착일', '도착시간', '항공사', '브랜드', '여행사', '대표예약자', '예약코드', '상품코드', '총인원수', '1인상품가', '1인커미션', '총커미션', '할인구분', '할인금액', '순수익', '메모', '유형', '문자'];
-      const rows = list.map(c => { const lt = c.trips[0] || {}, fin = computeTripFinancials(lt); return [c.name || '', c.birth_date || '', c.phone || '', c.manager_name || '', c.contact_channel || '', c.referrer_name || '', c.dept_vip || '', c.hanatour_member ? 'Y' : 'N', c.brandList.join(', '), c.visit_count || 1, c.sms_count || 0, lt.region || '', lt.start_date || '', lt.start_time || '', lt.end_date || '', lt.end_time || '', lt.airline || '', lt.brand || '', lt.agency || '', lt.booker_name || '', lt.booking_code || '', lt.product_code || '', lt.headcount || 1, fin.unitPrice, fin.unitComm, fin.totalComm, lt.disc_basis === 'per_person' ? '1인당' : '전체', fin.discValue, fin.netProfit, c.memo || '', c.is_dotcom ? '닷컴손님' : '일반손님', c.sms_opt_out ? '거부' : '동의']; });
+      const headers = ['성함', '생년월일', '연락처', '담당자', '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입', '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수', '여행지역', '출발일', '출발시간', '도착일', '도착시간', '항공사', '브랜드', '여행사', '대표예약자', '예약코드', '상품코드', '총인원수', '1인상품가', '1인커미션', '총커미션', '할인구분', '할인금액', '순수익', '현금영수증', '현금영수증번호', '메모', '유형', '문자'];
+      const rows = list.map(c => { const lt = c.trips[0] || {}, fin = computeTripFinancials(lt); return [c.name || '', c.birth_date || '', c.phone || '', c.manager_name || '', c.contact_channel || '', c.referrer_name || '', c.dept_vip || '', c.hanatour_member ? 'Y' : 'N', c.brandList.join(', '), c.visit_count || 1, c.sms_count || 0, lt.region || '', lt.start_date || '', lt.start_time || '', lt.end_date || '', lt.end_time || '', lt.airline || '', lt.brand || '', lt.agency || '', lt.booker_name || '', lt.booking_code || '', lt.product_code || '', lt.headcount || 1, fin.unitPrice, fin.unitComm, fin.totalComm, lt.disc_basis === 'per_person' ? '1인당' : '전체', fin.discValue, fin.netProfit, lt.cash_receipt ? 'Y' : 'N', lt.cash_receipt_phone || '', c.memo || '', c.is_dotcom ? '닷컴손님' : '일반손님', c.sms_opt_out ? '거부' : '동의']; });
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), '고객목록'); XLSX.writeFile(wb, `여행사고객관리_${getLocalTodayIso()}.xlsx`);
     }
     function openBulkModal() { document.getElementById('bulk-progress-wrap').classList.add('hidden'); const m = document.getElementById('bulk-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeBulkModal() { const m = document.getElementById('bulk-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function downloadSampleExcel() {
       if (!window.XLSX) return alert('엑셀 라이브러리를 불러오지 못했습니다.');
-      const headers = ['성함', '생년월일', '연락처', '담당자', '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입', '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수', '여행지역', '출발일', '출발시간', '도착일', '도착시간', '항공사', '브랜드', '여행사', '대표예약자', '예약코드', '상품코드', '총인원수', '1인상품가', '1인커미션', '할인구분', '할인금액', '메모', '유형', '문자'];
-      const rows = [['박혜진', '720514', '010-1234-5678', '김선우', '워크인', '', '자스민블루', 'Y', '우리끼리, 밍글링', 3, 2, '오사카', '2026-12-20', '09:30', '2026-12-23', '14:20', 'TW', '밍글링', '하나투어', '박혜진', 'HP26122001', 'JAP205', 2, 899000, 75000, '전체', 50000, '가족모임', '일반손님', '동의']];
+      const headers = ['성함', '생년월일', '연락처', '담당자', '방문경로', '소개하신분', '백화점VIP', '하나투어회원가입', '선호하는여행브랜드', '대리점이용횟수', '문자발송횟수', '여행지역', '출발일', '출발시간', '도착일', '도착시간', '항공사', '브랜드', '여행사', '대표예약자', '예약코드', '상품코드', '총인원수', '1인상품가', '1인커미션', '할인구분', '할인금액', '현금영수증', '현금영수증번호', '메모', '유형', '문자'];
+      const rows = [['박혜진', '720514', '010-1234-5678', '김선우', '워크인', '', '자스민블루', 'Y', '우리끼리, 밍글링', 3, 2, '오사카', '2026-12-20', '09:30', '2026-12-23', '14:20', 'TW', '밍글링', '하나투어', '박혜진', 'HP26122001', 'JAP205', 2, 899000, 75000, '전체', 50000, 'Y', '010-1234-5678', '가족모임', '일반손님', '동의']];
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), '고객일괄등록'); XLSX.writeFile(wb, '고객일괄등록_양식.xlsx');
     }
     function normalizePhoneForImport(raw) { const d = String(raw || '').replace(/[^0-9]/g, ''); if (d.length === 11 && d.startsWith('010')) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`; if (d.length === 10 && d.startsWith('01')) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`; return String(raw || '').trim(); }
@@ -1303,7 +1398,7 @@
         const name = g('성함', '이름', 'name'), phone = normalizePhoneForImport(g('연락처', '전화번호', '휴대폰', 'phone')); if (!name || !phone) continue;
         const bRaw = g('생년월일', 'birth_date'); let bDate = null; if (/^\d{4}-\d{2}-\d{2}$/.test(bRaw)) bDate = bRaw; else if (/^\d{6}$/.test(bRaw.replace(/[^0-9]/g, ''))) { const p = parseBirth6(bRaw.replace(/[^0-9]/g, '')); if (p && !p.invalid) bDate = p.birth_date; }
         const region = g('여행지역', '이전여행지역', 'destinations'), startDate = normalizeDateStr(g('출발일', 'start_date', 'last_travel_date')), endDate = normalizeDateStr(g('도착일', 'end_date')), brand = g('브랜드', 'brand'), agency = g('여행사', 'used_agencies'), airline = g('항공사', 'airline'), booking_code = g('예약코드', 'booking_code'), product_code = g('상품코드', 'product_code');
-        const trips = (region || startDate || endDate || agency || booking_code) ? [normalizeTripItem({ region, start_date: startDate, start_time: g('출발시간', 'start_time'), end_date: endDate, end_time: g('도착시간', 'end_time'), airline, brand, agency, booker_name: g('대표예약자', 'booker_name'), booking_code, product_code, headcount: parseInt(g('총인원수', 'headcount'), 10) || 1, unit_price: Number(g('1인상품가', 'unit_price')) || 0, comm_value: Number(g('1인커미션', '커미션(원)', '커미션', 'comm_value')) || 0, disc_basis: g('할인구분', 'disc_basis').includes('1인') ? 'per_person' : 'total', disc_value: Number(g('할인금액', 'disc_value')) || 0 })] : [];
+        const trips = (region || startDate || endDate || agency || booking_code) ? [normalizeTripItem({ region, start_date: startDate, start_time: g('출발시간', 'start_time'), end_date: endDate, end_time: g('도착시간', 'end_time'), airline, brand, agency, booker_name: g('대표예약자', 'booker_name'), booking_code, product_code, headcount: parseInt(g('총인원수', 'headcount'), 10) || 1, unit_price: Number(g('1인상품가', 'unit_price')) || 0, comm_value: Number(g('1인커미션', '커미션(원)', '커미션', 'comm_value')) || 0, disc_basis: g('할인구분', 'disc_basis').includes('1인') ? 'per_person' : 'total', disc_value: Number(g('할인금액', 'disc_value')) || 0, cash_receipt: isYes(g('현금영수증', 'cash_receipt')), cash_receipt_phone: normalizePhoneForImport(g('현금영수증번호', 'cash_receipt_phone')) })] : [];
         const contactCh = g('방문경로', 'contact_channel') || null, refName = contactCh === '지인소개' ? (g('소개하신분', 'referrer_name') || null) : null, dotRaw = g('유형', '닷컴손님', 'is_dotcom');
         const rowObj = { name, birth_date: bDate, birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null, phone, manager_name: g('담당자', 'manager_name') || null, contact_channel: contactCh, referrer_name: refName, referrer_id: refName ? (nameToIdMap.get(refName.trim()) || null) : null, dept_vip: VIP_OPTIONS.includes(g('백화점VIP', 'dept_vip')) ? g('백화점VIP', 'dept_vip') : '', hanatour_member: isYes(g('하나투어회원가입', 'hanatour_member')), is_dotcom: ['닷컴손님', '닷컴', 'Y', 'y', '예', 'O', 'o', 'TRUE', 'true', '1'].includes(dotRaw) || name.includes('@'), sms_opt_out: isYes(g('문자', '문자거부', '거부유무', 'sms_opt_out')), used_agencies: agency || null, preferred_styles: g('선호하는여행브랜드', 'preferred_styles') || null, visit_count: parseInt(g('대리점이용횟수', 'visit_count'), 10) || 1, sms_count: parseInt(g('문자발송횟수', '문자발송예약횟수', 'sms_count'), 10) || 0, travel_history: trips, destinations: region || null, last_travel_date: startDate || null, memo: g('메모', 'memo') || null };
         const normP = phone.replace(/[^0-9]/g, '');
