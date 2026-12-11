@@ -63,9 +63,7 @@
             <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">오늘</span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <select id="schedule-manager-filter" onchange="renderBigScheduleCalendar()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold bg-white">
-              <option value="">전체 담당자</option><option value="김선우">김선우</option><option value="김선동">김선동</option>
-            </select>
+            <select id="schedule-manager-filter" onchange="renderBigScheduleCalendar()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold bg-white"><option value="">전체 담당자</option><option value="김선우">김선우</option><option value="김선동">김선동</option></select>
             <button type="button" onclick="shiftBigScheduleMonth(-1)" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">‹ 이전달</button>
             <button type="button" onclick="goBigScheduleToday()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm">오늘</button>
             <button type="button" onclick="shiftBigScheduleMonth(1)" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50">다음달 ›</button>
@@ -81,20 +79,14 @@
           </div>
         </div>
         <div id="selected-day-schedule-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 id="selected-day-schedule-title" class="text-sm font-bold text-slate-800">날짜를 클릭하면 해당 일자 일정이 표시됩니다</h3>
-            <span id="selected-day-schedule-count" class="text-xs font-semibold text-blue-700"></span>
-          </div>
+          <div class="flex items-center justify-between"><h3 id="selected-day-schedule-title" class="text-sm font-bold text-slate-800">날짜를 클릭하면 해당 일자 일정이 표시됩니다</h3><span id="selected-day-schedule-count" class="text-xs font-semibold text-blue-700"></span></div>
           <div id="selected-day-schedule-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600"></div>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-base font-bold text-slate-900">출발임박 예약건 (오늘 ~ 14일 이내)</h3>
-            <span id="imminent-range-label" class="text-xs text-slate-500"></span>
-          </div>
+          <div class="flex items-center gap-2 flex-wrap"><h3 class="text-base font-bold text-slate-900">출발임박 예약건 (오늘 ~ 14일 이내)</h3><span id="imminent-range-label" class="text-xs text-slate-500"></span></div>
           <span id="imminent-departure-count" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">0건</span>
         </div>
         <div id="imminent-departure-list" class="space-y-2 text-xs"></div>
@@ -104,10 +96,10 @@
     <!-- 탭 2: 예약관리 -->
     <section id="tab-panel-bookings" class="hidden space-y-4">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">조회 예약건</p><p class="text-xl font-bold text-slate-900 mt-0.5" id="bstat-total">0건</p></div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">출발확정</p><p class="text-xl font-bold text-blue-700 mt-0.5" id="bstat-confirmed">0건</p></div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">완납 완료</p><p class="text-xl font-bold text-emerald-700 mt-0.5" id="bstat-paid">0건</p></div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">조회 총 순수익</p><p class="text-xl font-bold text-emerald-700 mt-0.5" id="bstat-profit">0원</p></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">이번달 예약건 (1일~말일)</p><p class="text-xl font-bold text-slate-900 mt-0.5" id="bstat-month-booked">0건</p></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">이번달 출발건 (1일~말일)</p><p class="text-xl font-bold text-blue-700 mt-0.5" id="bstat-month-depart">0건</p></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">결제 예정 (출발 14일 미만 미납)</p><p class="text-xl font-bold text-rose-600 mt-0.5" id="bstat-unpaid-imminent">0건</p></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">이번달 총 순수익</p><p class="text-xl font-bold text-emerald-700 mt-0.5" id="bstat-month-profit">0원</p></div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
@@ -153,18 +145,15 @@
     <div id="tab-panel-customers" class="hidden space-y-4">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">전체 등록 고객</p><p class="text-xl font-bold text-slate-900 mt-0.5" id="stat-total">0명</p></div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">백화점 VIP 고객</p><p class="text-xl font-bold text-purple-700 mt-0.5" id="stat-vip">0명</p></div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">대리점 재이용 (2회↑)</p><p class="text-xl font-bold text-amber-600 mt-0.5" id="stat-repeat">0명</p></div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">닷컴손님</p><p class="text-xl font-bold text-teal-700 mt-0.5" id="stat-dotcom">0명</p></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">대리점 재이용</p><p class="text-xl font-bold text-amber-600 mt-0.5" id="stat-repeat">0명</p></div>
+        <div class="bg-white/60 p-3.5 rounded-2xl border border-dashed border-slate-200"></div>
+        <div class="bg-white/60 p-3.5 rounded-2xl border border-dashed border-slate-200"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 items-start">
         <aside class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm text-xs">
           <div class="flex items-center justify-between lg:pb-2 lg:border-b lg:border-slate-200">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-xs font-bold text-slate-800">상세조건</h2>
-              <span id="active-filter-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">0</span>
-            </div>
+            <div class="flex items-center gap-1.5"><h2 class="text-xs font-bold text-slate-800">상세조건</h2><span id="active-filter-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">0</span></div>
             <div class="flex items-center gap-2">
               <button type="button" id="reset-all-btn" onclick="resetFilters()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">초기화</button>
               <button type="button" id="toggle-filter-btn" onclick="toggleMobileFilters()" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">펼치기 ▾</button>
@@ -294,9 +283,9 @@
       <div class="flex justify-between items-center pb-3 border-b mb-4"><h2 id="edit-modal-title" class="text-lg font-bold text-slate-900">신규 고객 등록</h2><button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button></div>
       <form id="customer-form" class="space-y-4 text-sm">
         <input type="hidden" id="f-id" />
-        <div id="cust-ocr-drop-zone" tabindex="0" onpaste="handleCustOcrPaste(event)" class="bg-slate-50 border-2 border-dashed border-blue-200 hover:border-blue-400 rounded-xl p-2.5 space-y-1.5 text-xs transition">
+        <div id="cust-ocr-drop-zone" tabindex="0" onpaste="handleCustOcrPaste(event)" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(event, this)" ondrop="handleCustOcrDrop(event, this)" class="bg-slate-50 border-2 border-dashed border-blue-200 hover:border-blue-400 rounded-xl p-2.5 space-y-1.5 text-xs transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-blue-900">캡처 이미지 자동 인식 <span class="text-[11px] font-normal text-slate-500">(클릭 후 Ctrl+V 또는 파일 선택)</span></div>
+            <div class="font-bold text-blue-900">캡처 이미지 자동 인식 <span class="text-[11px] font-normal text-slate-500">(파일 드래그 · Ctrl+V · 선택)</span></div>
             <div class="flex items-center gap-1.5"><input id="cust-ocr-file" type="file" accept="image/*" onchange="handleCustOcrFile(event)" class="hidden" /><button type="button" onclick="document.getElementById('cust-ocr-file').click()" class="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold">캡처 선택</button></div>
           </div>
           <div id="cust-ocr-status" class="hidden text-[11px] font-semibold text-blue-700"></div>
@@ -316,7 +305,7 @@
         </div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1.5">백화점 VIP</label><div id="form-vip-pills" class="flex flex-wrap gap-1.5"></div></div>
         <div class="flex flex-wrap gap-3">
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer"><input id="f-hanatour" type="checkbox" class="w-4 h-4 rounded text-blue-600" /><span>하나투어 회원가입여부</span></label>
+          <label id="f-hanatour-wrap" class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer"><input id="f-hanatour" type="checkbox" class="w-4 h-4 rounded text-blue-600" /><span>하나투어 회원가입여부</span></label>
           <label class="inline-flex items-center gap-2 text-xs font-bold text-teal-800 bg-teal-50/70 px-3.5 py-2.5 rounded-xl border border-teal-200 cursor-pointer"><input id="f-dotcom" type="checkbox" class="w-4 h-4 rounded text-teal-600" /><span>닷컴손님 (유형)</span></label>
           <label class="inline-flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50/70 px-3.5 py-2.5 rounded-xl border border-rose-200 cursor-pointer"><input id="f-sms-optout" type="checkbox" class="w-4 h-4 rounded text-rose-600" /><span>문자 거부</span></label>
         </div>
@@ -346,44 +335,32 @@
         <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 space-y-3 relative" id="b-calendar-wrap">
           <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-900">1. 여행지 정보</span><span class="text-[11px] text-slate-500">저장 시 입력한 인원이 고객목록에 자동 등록·업데이트됩니다</span></div>
 
-          <!-- 2개 캡처 파일 동시 등록 & 한 번에 인식 & 초기화 -->
           <div class="bg-white border border-blue-200 rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-blue-900">캡처 2장 자동 인식 <span class="text-[11px] font-normal text-slate-500">(각 칸 클릭 후 Ctrl+V 또는 파일 선택)</span></span>
+              <span class="font-bold text-blue-900">캡처 2장 자동 인식 <span class="text-[11px] font-normal text-slate-500">(파일 드래그 · Ctrl+V · 선택)</span></span>
               <div class="flex items-center gap-1.5">
                 <button type="button" id="btn-ocr-run-both" onclick="runBothOcr()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold disabled:opacity-40" disabled>두 파일 한 번에 인식</button>
                 <button type="button" onclick="resetBookingOcrAndForm()" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold">초기화</button>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- 슬롯 1: 예약 기본정보 캡처 -->
-              <div id="ocr-slot-1" tabindex="0" onpaste="handleSlotPaste(event, 1)" class="border-2 border-dashed border-slate-200 hover:border-blue-400 focus:border-blue-500 focus:outline-none rounded-xl p-2.5 bg-slate-50/50 space-y-1.5 transition cursor-pointer">
+              <div id="ocr-slot-1" tabindex="0" onpaste="handleSlotPaste(event, 1)" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(event, this)" ondrop="handleSlotDrop(event, 1, this)" class="border-2 border-dashed border-slate-200 hover:border-blue-400 focus:border-blue-500 focus:outline-none rounded-xl p-2.5 bg-slate-50/50 space-y-1.5 transition cursor-pointer">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-bold text-slate-700 text-[11px]">① 예약 기본정보 캡처</span>
-                  <div class="flex items-center gap-1">
-                    <input id="ocr-file-1" type="file" accept="image/*" onchange="handleSlotFile(event, 1)" class="hidden" />
-                    <button type="button" onclick="event.stopPropagation(); document.getElementById('ocr-file-1').click()" class="px-2 py-0.5 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded text-[10px] font-bold">파일 선택</button>
-                  </div>
+                  <div><input id="ocr-file-1" type="file" accept="image/*" onchange="handleSlotFile(event, 1)" class="hidden" /><button type="button" onclick="event.stopPropagation(); document.getElementById('ocr-file-1').click()" class="px-2 py-0.5 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded text-[10px] font-bold">파일 선택</button></div>
                 </div>
-                <div id="ocr-slot-1-empty" class="text-[10px] text-slate-400 py-2 text-center">클릭 후 Ctrl+V 또는 파일 선택<br/>(예약코드 · 일정 · 순매출액 · 수수료)</div>
-                <img id="ocr-slot-1-img" alt="예약 기본정보 미리보기" class="hidden h-16 w-full object-contain rounded border border-slate-200 bg-white" />
+                <div id="ocr-slot-1-empty" class="text-[10px] text-slate-400 py-2 text-center">여기로 파일 드래그 또는 Ctrl+V<br/>(예약코드 · 일정 · 순매출액 · 수수료)</div>
+                <img id="ocr-slot-1-img" alt="예약 기본정보" class="hidden h-16 w-full object-contain rounded border border-slate-200 bg-white" />
               </div>
-
-              <!-- 슬롯 2: 예약목록(여행자 명단) 캡처 -->
-              <div id="ocr-slot-2" tabindex="0" onpaste="handleSlotPaste(event, 2)" class="border-2 border-dashed border-slate-200 hover:border-blue-400 focus:border-blue-500 focus:outline-none rounded-xl p-2.5 bg-slate-50/50 space-y-1.5 transition cursor-pointer">
+              <div id="ocr-slot-2" tabindex="0" onpaste="handleSlotPaste(event, 2)" ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(event, this)" ondrop="handleSlotDrop(event, 2, this)" class="border-2 border-dashed border-slate-200 hover:border-blue-400 focus:border-blue-500 focus:outline-none rounded-xl p-2.5 bg-slate-50/50 space-y-1.5 transition cursor-pointer">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-bold text-slate-700 text-[11px]">② 예약목록(여행자 명단) 캡처</span>
-                  <div class="flex items-center gap-1">
-                    <input id="ocr-file-2" type="file" accept="image/*" onchange="handleSlotFile(event, 2)" class="hidden" />
-                    <button type="button" onclick="event.stopPropagation(); document.getElementById('ocr-file-2').click()" class="px-2 py-0.5 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded text-[10px] font-bold">파일 선택</button>
-                  </div>
+                  <div><input id="ocr-file-2" type="file" accept="image/*" onchange="handleSlotFile(event, 2)" class="hidden" /><button type="button" onclick="event.stopPropagation(); document.getElementById('ocr-file-2').click()" class="px-2 py-0.5 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded text-[10px] font-bold">파일 선택</button></div>
                 </div>
-                <div id="ocr-slot-2-empty" class="text-[10px] text-slate-400 py-2 text-center">클릭 후 Ctrl+V 또는 파일 선택<br/>(예약인원 · No.별 성함 · 생년월일 · 연락처)</div>
-                <img id="ocr-slot-2-img" alt="예약목록 미리보기" class="hidden h-16 w-full object-contain rounded border border-slate-200 bg-white" />
+                <div id="ocr-slot-2-empty" class="text-[10px] text-slate-400 py-2 text-center">여기로 파일 드래그 또는 Ctrl+V<br/>(예약인원 · No.별 성함 · 생년월일 · 연락처)</div>
+                <img id="ocr-slot-2-img" alt="예약목록" class="hidden h-16 w-full object-contain rounded border border-slate-200 bg-white" />
               </div>
             </div>
-
             <div id="ocr-status-text" class="hidden text-[11px] font-semibold text-blue-700 bg-blue-50/70 px-2.5 py-1.5 rounded-lg"></div>
           </div>
 
@@ -477,7 +454,6 @@
             <label class="block font-bold text-slate-700">방문경로</label><div id="b-contact-pills" class="flex flex-wrap gap-1.5"></div>
             <div id="b-referrer-box" class="hidden bg-blue-50/70 border border-blue-200 rounded-xl p-2.5"><input id="b-referrer-input" type="text" placeholder="소개하신 분 성함" class="w-full px-3 py-1.5 border border-blue-300 rounded-xl bg-white" /></div>
           </div>
-          <div class="flex flex-wrap gap-2.5"><label class="inline-flex items-center gap-1.5 font-bold text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer"><input id="b-hanatour" type="checkbox" class="w-3.5 h-3.5 rounded text-blue-600" /><span>하나투어 회원가입</span></label></div>
           <div><label class="block font-bold text-slate-700 mb-1.5">선호하는 여행 브랜드</label><div id="b-style-pills" class="flex flex-wrap gap-1.5"></div></div>
           <div><label class="block font-bold text-slate-700 mb-1">메모 <span class="font-normal text-slate-400">(팀 관련 내용 등)</span></label><textarea id="b-memo" rows="2" class="w-full px-3 py-2 border rounded-xl bg-white"></textarea></div>
         </div>
@@ -553,27 +529,36 @@
     let bTravelers = [{ name: '', birth6: '', phone: '010-', isRep: true }];
     let ocrSlotImages = { 1: '', 2: '' };
 
-    function getLocalTodayIso() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
-    function addDaysToIso(isoStr, days) { const [y, m, d] = isoStr.split('-').map(Number), dt = new Date(y, m - 1, d + days); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; }
-    function diffDaysIso(fromIso, toIso) { const [fy, fm, fd] = fromIso.split('-').map(Number), [ty, tm, td] = toIso.split('-').map(Number); return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000); }
+    const getLocalTodayIso = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
+    const addDaysToIso = (iso, d) => { const [y, m, dd] = iso.split('-').map(Number), dt = new Date(y, m - 1, dd + d); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; };
+    const diffDaysIso = (a, b) => { const [fy, fm, fd] = a.split('-').map(Number), [ty, tm, td] = b.split('-').map(Number); return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000); };
+    const getCurrentMonthBounds = () => { const n = new Date(), y = n.getFullYear(), m = n.getMonth(), ym = `${y}-${String(m + 1).padStart(2, '0')}`; return { start: `${ym}-01`, end: `${ym}-${String(new Date(y, m + 1, 0).getDate()).padStart(2, '0')}` }; };
 
     const initialTodayIso = getLocalTodayIso();
     let bigCalYear = parseInt(initialTodayIso.slice(0, 4), 10), bigCalMonth = parseInt(initialTodayIso.slice(5, 7), 10) - 1, selectedScheduleDate = initialTodayIso;
 
-    function escapeHtml(str) { return str === null || str === undefined ? '' : String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function formatKrw(num) { return Math.round(Number(num || 0)).toLocaleString() + '원'; }
+    const escapeHtml = s => s === null || s === undefined ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const formatKrw = n => Math.round(Number(n || 0)).toLocaleString() + '원';
+    const getBrandBadgeClass = (b, sel = false) => sel ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-100 text-slate-700 border-slate-200';
 
-    function toggleMobileFilters() {
-      const body = document.getElementById('filter-sidebar-body'), btn = document.getElementById('toggle-filter-btn');
-      btn.textContent = body.classList.toggle('hidden') ? '펼치기 ▾' : '접기 ▴';
-    }
+    function toggleMobileFilters() { const b = document.getElementById('filter-sidebar-body'); document.getElementById('toggle-filter-btn').textContent = b.classList.toggle('hidden') ? '펼치기 ▾' : '접기 ▴'; }
     function toggleCashReceiptPhone() {
       const chk = document.getElementById('b-st-cash-receipt').checked;
       document.getElementById('b-cash-receipt-phone-wrap').classList.toggle('hidden', !chk);
-      if (chk) {
-        const inp = document.getElementById('b-cash-receipt-phone'), rep = bTravelers.find(t => t.isRep) || bTravelers[0];
-        if ((!inp.value || inp.value === '010-') && rep?.phone && rep.phone !== '010-') inp.value = rep.phone;
-      }
+      if (chk) { const inp = document.getElementById('b-cash-receipt-phone'), rep = bTravelers.find(t => t.isRep) || bTravelers[0]; if ((!inp.value || inp.value === '010-') && rep?.phone && rep.phone !== '010-') inp.value = rep.phone; }
+    }
+
+    function handleDragOver(e, el) { e.preventDefault(); e.stopPropagation(); el.classList.add('border-blue-500', 'bg-blue-50/70'); }
+    function handleDragLeave(e, el) { e.preventDefault(); e.stopPropagation(); el.classList.remove('border-blue-500', 'bg-blue-50/70'); }
+    function handleSlotDrop(e, slotNum, el) {
+      e.preventDefault(); e.stopPropagation(); el.classList.remove('border-blue-500', 'bg-blue-50/70');
+      const f = e.dataTransfer?.files?.[0]; if (!f || !f.type.startsWith('image/')) return alert('이미지 파일만 드래그해 주세요.');
+      const r = new FileReader(); r.onload = ev => setOcrSlotImage(slotNum, ev.target.result); r.readAsDataURL(f);
+    }
+    function handleCustOcrDrop(e, el) {
+      e.preventDefault(); e.stopPropagation(); el.classList.remove('border-blue-500', 'bg-blue-50/70');
+      const f = e.dataTransfer?.files?.[0]; if (!f || !f.type.startsWith('image/')) return alert('이미지 파일만 드래그해 주세요.');
+      const r = new FileReader(); r.onload = ev => runCustOcr(ev.target.result); r.readAsDataURL(f);
     }
 
     function computeTripFinancials(t) {
@@ -584,13 +569,12 @@
       const totalDisc = discBasis === 'per_person' ? Math.round(discValue * headcount) : Math.round(discValue);
       return { headcount, unitPrice, unitComm, discBasis, discValue, totalPrice, totalComm, totalDisc, netProfit: totalComm - totalDisc };
     }
-    function getBrandBadgeClass(b, sel = false) { return sel ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-100 text-slate-700 border-slate-200'; }
 
     function switchMainTab(tabName) {
       ['home', 'bookings', 'customers'].forEach(t => {
-        const btn = document.getElementById('tab-btn-' + t), panel = document.getElementById('tab-panel-' + t), active = t === tabName;
-        btn.className = active ? 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow-sm transition' : 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
-        panel.classList.toggle('hidden', !active);
+        const active = t === tabName;
+        document.getElementById('tab-btn-' + t).className = active ? 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow-sm transition' : 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+        document.getElementById('tab-panel-' + t).classList.toggle('hidden', !active);
       });
       if (tabName === 'home') renderBigScheduleCalendar();
       if (tabName === 'bookings') renderBookingsList();
@@ -612,27 +596,16 @@
         cash_receipt: !!t.cash_receipt, cash_receipt_phone: (t.cash_receipt_phone || '').trim(),
         unit_price: Math.max(0, Number(t.unit_price || 0)), comm_value: Math.max(0, Number(t.comm_value || 0)),
         disc_basis: t.disc_basis === 'per_person' ? 'per_person' : 'total', disc_value: Math.max(0, Number(t.disc_value || 0)),
-        start_date: start, end_date: end, start_time: (t.start_time || '').trim(), end_time: (t.end_time || '').trim(), date: start
+        booking_date: normalizeDateStr(t.booking_date || ''), start_date: start, end_date: end, start_time: (t.start_time || '').trim(), end_time: (t.end_time || '').trim(), date: start
       };
     }
     function formatTripDateRange(t, withTime = false) {
-      const s = t.start_date || t.date || '', e = t.end_date || '';
-      const st = withTime && t.start_time ? ` ${t.start_time}` : '', et = withTime && t.end_time ? ` ${t.end_time}` : '';
-      if (s && e && s !== e) return `${s}${st} ~ ${e}${et}`;
-      return s ? `${s}${st}` : (e ? `~ ${e}${et}` : '');
+      const s = t.start_date || t.date || '', e = t.end_date || '', st = withTime && t.start_time ? ` ${t.start_time}` : '', et = withTime && t.end_time ? ` ${t.end_time}` : '';
+      return (s && e && s !== e) ? `${s}${st} ~ ${e}${et}` : (s ? `${s}${st}` : (e ? `~ ${e}${et}` : ''));
     }
-    function findCompanionsByBookingCode(code, excludeId = null) {
-      const c = (code || '').trim(); if (!c) return [];
-      return customers.filter(x => (excludeId === null || String(x.id) !== String(excludeId)) && (x.trips || []).some(t => (t.booking_code || '').trim() === c));
-    }
+    function findCompanionsByBookingCode(code, excludeId = null) { const c = (code || '').trim(); return !c ? [] : customers.filter(x => (excludeId === null || String(x.id) !== String(excludeId)) && (x.trips || []).some(t => (t.booking_code || '').trim() === c)); }
     function getStatusBadgesHtml(t) {
-      const a = [
-        { l: '출발확정', on: !!t.confirmed, c: 'bg-blue-100 text-blue-800 border-blue-200' },
-        { l: '계약금', on: !!t.deposit_paid, c: 'bg-amber-100 text-amber-800 border-amber-200' },
-        { l: '완납', on: !!t.full_paid, c: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-        { l: '후기작성', on: !!t.review_done, c: 'bg-purple-100 text-purple-800 border-purple-200' },
-        { l: '현금영수증', on: !!t.cash_receipt, c: 'bg-pink-100 text-pink-800 border-pink-200' }
-      ].filter(x => x.on);
+      const a = [{ l: '출발확정', on: !!t.confirmed, c: 'bg-blue-100 text-blue-800 border-blue-200' }, { l: '계약금', on: !!t.deposit_paid, c: 'bg-amber-100 text-amber-800 border-amber-200' }, { l: '완납', on: !!t.full_paid, c: 'bg-emerald-100 text-emerald-800 border-emerald-200' }, { l: '후기작성', on: !!t.review_done, c: 'bg-purple-100 text-purple-800 border-purple-200' }, { l: '현금영수증', on: !!t.cash_receipt, c: 'bg-pink-100 text-pink-800 border-pink-200' }].filter(x => x.on);
       return a.length ? a.map(x => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${x.c}">${x.l}</span>`).join(' ') : '<span class="text-[11px] text-slate-400">미체크</span>';
     }
     function getSmsBucket(n) { n = Number(n || 0); return n <= 0 ? '0' : (n <= 2 ? '1~2' : (n <= 5 ? '3~5' : '6회이상')); }
@@ -647,39 +620,20 @@
     }
     function calculateAgeFromDate(dateStr, fallbackYear = null) {
       const today = new Date();
-      if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-        const [y, m, d] = dateStr.split('-').map(Number); let age = today.getFullYear() - y;
-        if ((today.getMonth() + 1) < m || ((today.getMonth() + 1) === m && today.getDate() < d)) age--;
-        return age >= 0 && age <= 125 ? age : null;
-      }
+      if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) { const [y, m, d] = dateStr.split('-').map(Number); let age = today.getFullYear() - y; if ((today.getMonth() + 1) < m || ((today.getMonth() + 1) === m && today.getDate() < d)) age--; return age >= 0 && age <= 125 ? age : null; }
       if (fallbackYear) { const age = today.getFullYear() - parseInt(fallbackYear, 10); return age >= 0 && age <= 125 ? age : null; }
       return null;
     }
-    function getCustomerAgeGroup(c) {
-      const age = calculateAgeFromDate(c.birth_date, c.birth_year); if (age === null || age < 10) return null;
-      if (age < 30) return '10~20'; if (age < 40) return '20~30'; if (age < 50) return '30~40'; if (age < 60) return '40~50'; if (age < 70) return '50~60'; return '70이상';
-    }
-    function formatBirthAndAge(c) {
-      const age = calculateAgeFromDate(c.birth_date, c.birth_year);
-      if (c.birth_date) { const y6 = c.birth_date.slice(2, 4) + c.birth_date.slice(5, 7) + c.birth_date.slice(8, 10); return age !== null ? `${y6} (만 ${age}세)` : y6; }
-      return c.birth_year ? (age !== null ? `${c.birth_year}년생 (만 ${age}세)` : `${c.birth_year}년생`) : '-';
-    }
+    function getCustomerAgeGroup(c) { const age = calculateAgeFromDate(c.birth_date, c.birth_year); if (age === null || age < 10) return null; return age < 30 ? '10~20' : age < 40 ? '20~30' : age < 50 ? '30~40' : age < 60 ? '40~50' : age < 70 ? '50~60' : '70이상'; }
+    function formatBirthAndAge(c) { const age = calculateAgeFromDate(c.birth_date, c.birth_year); if (c.birth_date) { const y6 = c.birth_date.slice(2, 4) + c.birth_date.slice(5, 7) + c.birth_date.slice(8, 10); return age !== null ? `${y6} (만 ${age}세)` : y6; } return c.birth_year ? (age !== null ? `${c.birth_year}년생 (만 ${age}세)` : `${c.birth_year}년생`) : '-'; }
     function onBirth6Input(el) {
-      el.value = el.value.replace(/[^0-9]/g, '').slice(0, 6);
-      const p = document.getElementById('f-age-preview'); if (!p) return;
+      el.value = el.value.replace(/[^0-9]/g, '').slice(0, 6); const p = document.getElementById('f-age-preview'); if (!p) return;
       if (el.value.length < 6) { p.textContent = ''; return; }
-      const parsed = parseBirth6(el.value);
-      if (!parsed || parsed.invalid) { p.textContent = '날짜 확인'; p.className = 'text-xs font-bold text-red-600 shrink-0 whitespace-nowrap'; return; }
-      const age = calculateAgeFromDate(parsed.birth_date, parsed.birth_year);
-      p.textContent = age !== null ? `${parsed.birth_year}년생 · 만 ${age}세` : ''; p.className = 'text-xs font-bold text-blue-600 shrink-0 whitespace-nowrap';
+      const parsed = parseBirth6(el.value); if (!parsed || parsed.invalid) { p.textContent = '날짜 확인'; p.className = 'text-xs font-bold text-red-600 shrink-0 whitespace-nowrap'; return; }
+      const age = calculateAgeFromDate(parsed.birth_date, parsed.birth_year); p.textContent = age !== null ? `${parsed.birth_year}년생 · 만 ${age}세` : ''; p.className = 'text-xs font-bold text-blue-600 shrink-0 whitespace-nowrap';
     }
     function moveCursorToEnd(el) { setTimeout(() => el.setSelectionRange(el.value.length, el.value.length), 0); }
-    function formatPhoneStr(raw) {
-      let d = String(raw || '').replace(/[^0-9]/g, ''); if (d.length > 0 && !d.startsWith('0')) d = '010' + d;
-      if (!d || d === '0' || d === '01' || d === '010') return '010-';
-      const h = d.slice(0, 3), r = d.slice(3, 11);
-      return r.length <= 4 ? `${h}-${r}` : (r.length === 7 ? `${h}-${r.slice(0, 3)}-${r.slice(3)}` : `${h}-${r.slice(0, 4)}-${r.slice(4)}`);
-    }
+    function formatPhoneStr(raw) { let d = String(raw || '').replace(/[^0-9]/g, ''); if (d.length > 0 && !d.startsWith('0')) d = '010' + d; if (!d || d === '0' || d === '01' || d === '010') return '010-'; const h = d.slice(0, 3), r = d.slice(3, 11); return r.length <= 4 ? `${h}-${r}` : (r.length === 7 ? `${h}-${r.slice(0, 3)}-${r.slice(3)}` : `${h}-${r.slice(0, 4)}-${r.slice(4)}`); }
     function formatPhoneInput(el) { el.value = formatPhoneStr(el.value); }
 
     // 여행자 동적 입력칸
@@ -703,15 +657,11 @@
           if (m) {
             badge.textContent = `기존회원(${m.name})`; badge.classList.remove('hidden');
             if (!bTravelers[idx].name) { bTravelers[idx].name = m.name; const ni = document.getElementById(`tr-name-${idx}`); if (ni) ni.value = m.name; }
-            if (!bTravelers[idx].birth6 && m.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(m.birth_date)) {
-              const y6 = m.birth_date.slice(2, 4) + m.birth_date.slice(5, 7) + m.birth_date.slice(8, 10);
-              bTravelers[idx].birth6 = y6; const bi = document.getElementById(`tr-birth-${idx}`); if (bi) bi.value = y6;
-            }
+            if (!bTravelers[idx].birth6 && m.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(m.birth_date)) { const y6 = m.birth_date.slice(2, 4) + m.birth_date.slice(5, 7) + m.birth_date.slice(8, 10); bTravelers[idx].birth6 = y6; const bi = document.getElementById(`tr-birth-${idx}`); if (bi) bi.value = y6; }
           } else badge.classList.add('hidden');
         }
-      } else if (field === 'birth6') {
-        const clean = String(val || '').replace(/[^0-9]/g, '').slice(0, 6); bTravelers[idx].birth6 = clean; if (el) el.value = clean;
-      } else bTravelers[idx][field] = val;
+      } else if (field === 'birth6') { const clean = String(val || '').replace(/[^0-9]/g, '').slice(0, 6); bTravelers[idx].birth6 = clean; if (el) el.value = clean; }
+      else bTravelers[idx][field] = val;
     }
     function setTravelerRep(idx) { bTravelers.forEach((t, i) => t.isRep = (i === idx)); renderTravelersInputs(); }
     function renderTravelersInputs() {
@@ -727,63 +677,35 @@
       }).join('');
     }
 
-    // 2개 슬롯 이미지 전처리(2.5x 확대+대비 보정) 및 동시 OCR
+    // OCR 전처리 및 파싱 (순매출액 -> 1인 상품가, 수수료/COM % 뒤 숫자 -> 1인 커미션)
     function upscaleImageForOcr(dataUrl, scale = 2.5) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          const w = Math.min(3600, Math.round(img.width * scale));
-          const h = Math.round(img.height * (w / img.width));
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-          ctx.filter = 'grayscale(100%) contrast(155%)';
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/png'));
+          const w = Math.min(3600, Math.round(img.width * scale)), h = Math.round(img.height * (w / img.width));
+          const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.filter = 'grayscale(100%) contrast(155%)';
+          ctx.drawImage(img, 0, 0, w, h); resolve(canvas.toDataURL('image/png'));
         };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
+        img.onerror = () => resolve(dataUrl); img.src = dataUrl;
       });
     }
-
     function setOcrSlotImage(slotNum, dataUrl) {
       ocrSlotImages[slotNum] = dataUrl;
       document.getElementById(`ocr-slot-${slotNum}-empty`).classList.add('hidden');
-      const img = document.getElementById(`ocr-slot-${slotNum}-img`);
-      img.src = dataUrl; img.classList.remove('hidden');
+      const img = document.getElementById(`ocr-slot-${slotNum}-img`); img.src = dataUrl; img.classList.remove('hidden');
       document.getElementById('btn-ocr-run-both').disabled = !(ocrSlotImages[1] || ocrSlotImages[2]);
     }
-    function handleSlotPaste(e, slotNum) {
-      for (const it of (e.clipboardData?.items || [])) {
-        if (it.type && it.type.startsWith('image/')) {
-          const b = it.getAsFile(); if (!b) continue;
-          const r = new FileReader(); r.onload = ev => setOcrSlotImage(slotNum, ev.target.result);
-          r.readAsDataURL(b); e.preventDefault(); return;
-        }
-      }
-    }
-    function handleSlotFile(e, slotNum) {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = ev => setOcrSlotImage(slotNum, ev.target.result);
-      r.readAsDataURL(f); e.target.value = '';
-    }
+    function handleSlotPaste(e, slotNum) { for (const it of (e.clipboardData?.items || [])) { if (it.type && it.type.startsWith('image/')) { const b = it.getAsFile(); if (!b) continue; const r = new FileReader(); r.onload = ev => setOcrSlotImage(slotNum, ev.target.result); r.readAsDataURL(b); e.preventDefault(); return; } } }
+    function handleSlotFile(e, slotNum) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => setOcrSlotImage(slotNum, ev.target.result); r.readAsDataURL(f); e.target.value = ''; }
     function clearOcrSlotsUI() {
       ocrSlotImages = { 1: '', 2: '' };
-      [1, 2].forEach(n => {
-        document.getElementById(`ocr-slot-${n}-empty`).classList.remove('hidden');
-        const img = document.getElementById(`ocr-slot-${n}-img`);
-        img.src = ''; img.classList.add('hidden');
-      });
+      [1, 2].forEach(n => { document.getElementById(`ocr-slot-${n}-empty`).classList.remove('hidden'); const img = document.getElementById(`ocr-slot-${n}-img`); img.src = ''; img.classList.add('hidden'); });
       document.getElementById('btn-ocr-run-both').disabled = true;
-      const st = document.getElementById('ocr-status-text');
-      st.textContent = ''; st.classList.add('hidden');
+      const st = document.getElementById('ocr-status-text'); st.textContent = ''; st.classList.add('hidden');
     }
-    function resetBookingOcrAndForm() {
-      if (!confirm('입력된 예약 정보와 캡처 이미지를 모두 초기화할까요?')) return;
-      openBookingModal();
-    }
+    function resetBookingOcrAndForm() { if (!confirm('입력된 예약 정보와 캡처 이미지를 모두 초기화할까요?')) return; openBookingModal(); }
 
     function parseOcrTextToFields(rawText) {
       const text = String(rawText || ''), lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -792,70 +714,57 @@
       const bookCode = text.match(/\b(HP\d{8,14})\b/i) || text.match(/(?:예약\s*코드|예약번호|PNR)[\s:=-]*([A-Z0-9_-]{6,20})/i);
       const prodCode = text.match(/\b([A-Z]{2,4}\d{7,11}[A-Z0-9]{1,5})\b/) || text.match(/(?:상품\s*코드|상품번호)[\s:=-]*([A-Z0-9_-]{5,20})/i);
       const airlineM = text.match(/\b(KE|LJ|7C|TW|ZE)\b/), manager = MANAGERS.find(m => text.includes(m)) || '', confirmed = text.includes('출발확정');
-
-      // 총 여행자: 예약인원에서 우선 추출 (예: 예약인원 4 명 / 총 4명)
-      let headcount = 0;
-      const hcRes = text.match(/예약\s*인원[^\d]{0,10}(\d{1,2})/) || text.match(/총\s*(\d{1,2})\s*(?:명|건)/);
-      if (hcRes) headcount = Math.max(1, parseInt(hcRes[1], 10));
-
+      let headcount = 0; const hcRes = text.match(/예약\s*인원[^\d]{0,10}(\d{1,2})/) || text.match(/총\s*(\d{1,2})\s*(?:명|건)/); if (hcRes) headcount = Math.max(1, parseInt(hcRes[1], 10));
       let region = (text.match(/\]\s*([가-힣]+(?:\/[가-힣]+)*)\s+\d+일/) || [])[1] || '';
       if (!region) region = ['후쿠오카', '오사카', '도쿄', '삿포로', '다낭', '나트랑', '방콕', '푸꾸옥', '세부', '보라카이', '대만', '타이베이', '괌', '사이판', '하와이', '서유럽', '동유럽', '튀르키예'].find(c => text.includes(c)) || '';
 
-      // 1인 커미션: 수수료 % 뒤 숫자
+      // 1인 커미션: 수수료/COM 줄의 % 뒤에 나오는 첫 번째 0보다 큰 금액 (예: 9.0% / 44,091)
       let commVal = 0;
-      const commMatch = text.match(/\d+(?:\.\d+)?%\s*\/\s*(\d{1,3}(?:,\d{3})+)/);
-      if (commMatch) commVal = parseInt(commMatch[1].replace(/,/g, ''), 10);
-
-      // 1인 상품가: 순매출액 우선
-      let unitPrice = 0;
-      const netMatch = text.match(/순매출액[^\d]*(\d{1,3}(?:,\d{3})+)/);
-      if (netMatch) unitPrice = parseInt(netMatch[1].replace(/,/g, ''), 10);
-      if (!unitPrice) {
-        const adultLine = lines.find(l => l.includes('성인/'));
-        if (adultLine) {
-          const rowNums = [...adultLine.matchAll(/(\d{1,3}(?:,\d{3})+)/g)].map(m => parseInt(m[1].replace(/,/g, ''), 10)).filter(n => n >= 50000);
-          if (rowNums.length) unitPrice = rowNums[rowNums.length - 1];
+      for (const ln of lines) {
+        if (ln.includes('%')) {
+          const matches = [...ln.matchAll(/\d+(?:\.\d+)?\s*%\s*[/|lI1:]?\s*(\d{1,3}(?:,\d{3})+|\d{4,7})/g)];
+          for (const m of matches) {
+            const val = parseInt(m[1].replace(/,/g, ''), 10);
+            if (val > 0) { commVal = val; break; }
+          }
+          if (commVal > 0) break;
         }
       }
 
-      // 예약자(대표자) 추출
-      let repName = '', repPhone = '';
-      const repM = text.match(/예약자(?:\s*\(한글성명\))?[\s:=-]*([가-힣]{2,4})(?:[\s(]*(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}))?/);
-      if (repM) { repName = repM[1].trim(); if (repM[2]) repPhone = formatPhoneStr(repM[2]); }
+      // 1인 상품가(순매출액): 1) 성인/아동 행의 마지막 금액(순매출액 열), 2) 합계금액/인원수, 3) 순매출액 키워드
+      let unitPrice = 0;
+      const priceRow = lines.find(l => /성인\s*\/|아동\s*\/|OK\s*\/\s*OK/i.test(l));
+      if (priceRow) {
+        const rn = [...priceRow.matchAll(/(\d{1,3}(?:,\d{3})+)/g)].map(m => parseInt(m[1].replace(/,/g, ''), 10)).filter(n => n >= 10000);
+        if (rn.length) unitPrice = rn[rn.length - 1];
+      }
+      if (!unitPrice) {
+        const netM = text.match(/순매출액[^\d]*(\d{1,3}(?:,\d{3})+)/);
+        if (netM) unitPrice = parseInt(netM[1].replace(/,/g, ''), 10);
+      }
+      if (!unitPrice) {
+        const totM = text.match(/합계금액[^\d]*(\d{1,3}(?:,\d{3})+)/);
+        if (totM && headcount > 0) unitPrice = Math.round(parseInt(totM[1].replace(/,/g, ''), 10) / headcount);
+      }
 
-      // 예약목록 No. 별 한 명씩 (성함, 생년월일, 연락처) 추출
-      const stopWords = new Set(['성인', '아동', '유아', '여자', '남자', '휴대폰', '고객', '개인', '예약자', '한글성명', '법정생년월일', '객실', '연락처']);
-      const travelers = [], seen = new Set();
-
-      // 1) No. 로 시작하는 테이블 행 우선 파싱 (예: 1 김영희 여자 KIM YEONGHUI 1948-09-17 성인 A 휴대폰 01030120777)
+      let repName = '', repPhone = ''; const repM = text.match(/예약자(?:\s*\(한글성명\))?[\s:=-]*([가-힣]{2,4})(?:[\s(]*(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}))?/); if (repM) { repName = repM[1].trim(); if (repM[2]) repPhone = formatPhoneStr(repM[2]); }
+      const stopWords = new Set(['성인', '아동', '유아', '여자', '남자', '휴대폰', '고객', '개인', '예약자', '한글성명', '법정생년월일', '객실', '연락처']), travelers = [], seen = new Set();
       for (const ln of lines) {
-        const noRow = ln.match(/^\s*(\d{1,2})\s+([가-힣]{2,4})\b/);
-        const bdM = ln.match(/\b((?:19|20)\d{2})[-./](\d{2})[-./](\d{2})\b/);
-        const phM = ln.match(/(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4})/);
+        const noRow = ln.match(/^\s*(\d{1,2})\s+([가-힣]{2,4})\b/), bdM = ln.match(/\b((?:19|20)\d{2})[-./](\d{2})[-./](\d{2})\b/), phM = ln.match(/(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4})/);
         if (noRow && (bdM || phM)) {
-          const name = noRow[2].trim();
-          if (stopWords.has(name)) continue;
-          const birth6 = bdM ? (bdM[1].slice(2) + bdM[2] + bdM[3]) : '';
-          const phone = phM ? formatPhoneStr(phM[1]) : '010-';
-          const key = phone !== '010-' ? phone : `${name}_${birth6}`;
+          const name = noRow[2].trim(); if (stopWords.has(name)) continue;
+          const birth6 = bdM ? (bdM[1].slice(2) + bdM[2] + bdM[3]) : '', phone = phM ? formatPhoneStr(phM[1]) : '010-', key = phone !== '010-' ? phone : `${name}_${birth6}`;
           if (!seen.has(key)) { seen.add(key); travelers.push({ no: parseInt(noRow[1], 10), name, birth6, phone, isRep: false }); }
         }
       }
-
-      // 2) No.가 인식 누락된 행 보완 파싱 (생년월일 + 연락처가 같은 줄에 있는 경우)
       for (const ln of lines) {
-        const bdM = ln.match(/\b((?:19|20)\d{2})[-./](\d{2})[-./](\d{2})\b/);
-        const phM = ln.match(/(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4})/);
+        const bdM = ln.match(/\b((?:19|20)\d{2})[-./](\d{2})[-./](\d{2})\b/), phM = ln.match(/(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4})/);
         if (bdM && phM) {
-          const nM = ln.match(/(?:^|\s|\d)([가-힣]{2,4})(?=\s|$|\(|여|남|성인)/);
-          const name = nM ? nM[1].trim() : '';
-          if (!name || stopWords.has(name)) continue;
-          const birth6 = bdM[1].slice(2) + bdM[2] + bdM[3];
-          const phone = formatPhoneStr(phM[1]);
+          const nM = ln.match(/(?:^|\s|\d)([가-힣]{2,4})(?=\s|$|\(|여|남|성인)/), name = nM ? nM[1].trim() : ''; if (!name || stopWords.has(name)) continue;
+          const birth6 = bdM[1].slice(2) + bdM[2] + bdM[3], phone = formatPhoneStr(phM[1]);
           if (!seen.has(phone)) { seen.add(phone); travelers.push({ no: 99, name, birth6, phone, isRep: false }); }
         }
       }
-
       travelers.sort((a, b) => (a.no || 99) - (b.no || 99));
       return { region, brand: BRANDS.find(b => text.includes(b)) || '', agency: text.includes('한진') ? '한진관광' : (text.includes('롯데') ? '롯데관광' : '하나투어'), airline: airlineM ? airlineM[1] : '', manager, confirmed, startDate: useD[0]?.date || '', startTime: useD[0]?.time || '', endDate: useD[1]?.date || useD[0]?.date || '', endTime: useD[1]?.time || '', bookingCode: bookCode ? bookCode[1].trim() : '', productCode: prodCode ? prodCode[1].trim() : '', headcount, unitPrice, commVal, repName, repPhone, travelers };
     }
@@ -864,46 +773,13 @@
       if (!(ocrSlotImages[1] || ocrSlotImages[2]) || !window.Tesseract) return alert('인식할 캡처 이미지를 먼저 등록해 주세요.');
       const st = document.getElementById('ocr-status-text'), btn = document.getElementById('btn-ocr-run-both');
       st.classList.remove('hidden'); btn.disabled = true;
-
       try {
         let p1 = null, p2 = null;
-        if (ocrSlotImages[1]) {
-          st.textContent = '① 예약 기본정보 확대 및 글자 인식 중...';
-          const up1 = await upscaleImageForOcr(ocrSlotImages[1], 2.2);
-          const r1 = await window.Tesseract.recognize(up1, 'kor+eng');
-          p1 = parseOcrTextToFields(r1?.data?.text || '');
-        }
-        if (ocrSlotImages[2]) {
-          st.textContent = '② 예약목록(여행자 명단) 고해상도 확대 및 No.별 인식 중...';
-          const up2 = await upscaleImageForOcr(ocrSlotImages[2], 2.8);
-          const r2 = await window.Tesseract.recognize(up2, 'kor+eng');
-          p2 = parseOcrTextToFields(r2?.data?.text || '');
-        }
-
-        const merged = {
-          agency: p1?.agency || p2?.agency || '하나투어',
-          airline: p1?.airline || p2?.airline || '',
-          manager: p1?.manager || p2?.manager || '',
-          region: p1?.region || p2?.region || '',
-          brand: p1?.brand || p2?.brand || '',
-          startDate: p1?.startDate || p2?.startDate || '',
-          startTime: p1?.startTime || p2?.startTime || '',
-          endDate: p1?.endDate || p2?.endDate || '',
-          endTime: p1?.endTime || p2?.endTime || '',
-          bookingCode: p1?.bookingCode || p2?.bookingCode || '',
-          productCode: p1?.productCode || p2?.productCode || '',
-          confirmed: !!(p1?.confirmed || p2?.confirmed),
-          unitPrice: p1?.unitPrice || p2?.unitPrice || 0,
-          commVal: p1?.commVal || p2?.commVal || 0,
-          headcount: p2?.headcount || p1?.headcount || 0,
-          repName: p1?.repName || p2?.repName || '',
-          repPhone: p1?.repPhone || p2?.repPhone || '',
-          travelers: (p2?.travelers?.length ? p2.travelers : (p1?.travelers || []))
-        };
-
+        if (ocrSlotImages[1]) { st.textContent = '① 예약 기본정보 확대 및 순매출액·수수료 인식 중...'; p1 = parseOcrTextToFields((await window.Tesseract.recognize(await upscaleImageForOcr(ocrSlotImages[1], 2.5), 'kor+eng'))?.data?.text || ''); }
+        if (ocrSlotImages[2]) { st.textContent = '② 예약목록(여행자 명단) 확대 및 No.별 인식 중...'; p2 = parseOcrTextToFields((await window.Tesseract.recognize(await upscaleImageForOcr(ocrSlotImages[2], 2.8), 'kor+eng'))?.data?.text || ''); }
+        const merged = { agency: p1?.agency || p2?.agency || '하나투어', airline: p1?.airline || p2?.airline || '', manager: p1?.manager || p2?.manager || '', region: p1?.region || p2?.region || '', brand: p1?.brand || p2?.brand || '', startDate: p1?.startDate || p2?.startDate || '', startTime: p1?.startTime || p2?.startTime || '', endDate: p1?.endDate || p2?.endDate || '', endTime: p1?.endTime || p2?.endTime || '', bookingCode: p1?.bookingCode || p2?.bookingCode || '', productCode: p1?.productCode || p2?.productCode || '', confirmed: !!(p1?.confirmed || p2?.confirmed), unitPrice: p1?.unitPrice || p2?.unitPrice || 0, commVal: p1?.commVal || p2?.commVal || 0, headcount: p2?.headcount || p1?.headcount || 0, repName: p1?.repName || p2?.repName || '', repPhone: p1?.repPhone || p2?.repPhone || '', travelers: (p2?.travelers?.length ? p2.travelers : (p1?.travelers || [])) };
         if (merged.agency) { bAgency = merged.agency; updateBookingBrandOptions(merged.brand); }
-        if (merged.airline) bAirline = merged.airline;
-        if (merged.manager) bManager = merged.manager;
+        if (merged.airline) bAirline = merged.airline; if (merged.manager) bManager = merged.manager;
         if (merged.region) document.getElementById('b-region').value = merged.region;
         if (merged.brand) document.getElementById('b-brand').value = merged.brand;
         if (merged.startDate) { bStartDate = merged.startDate; bEndDate = merged.endDate || merged.startDate; updateBookingRangeDisplay(); }
@@ -914,24 +790,17 @@
         if (merged.confirmed) document.getElementById('b-st-confirmed').checked = true;
         if (merged.unitPrice > 0) document.getElementById('b-unit-price').value = merged.unitPrice;
         if (merged.commVal > 0) document.getElementById('b-comm-value').value = merged.commVal;
-
         const targetHc = Math.max(1, merged.headcount || merged.travelers.length || 1);
         document.getElementById('b-headcount').value = targetHc;
         bTravelers = merged.travelers.map(t => ({ name: t.name, birth6: t.birth6, phone: t.phone || '010-', isRep: false }));
         while (bTravelers.length < targetHc) bTravelers.push({ name: '', birth6: '', phone: '010-', isRep: false });
         if (bTravelers.length > targetHc) bTravelers = bTravelers.slice(0, targetHc);
-
         const repIdx = merged.repName ? bTravelers.findIndex(t => t.name === merged.repName) : 0;
         bTravelers[repIdx >= 0 ? repIdx : 0].isRep = true;
         if (!bTravelers[0].name && merged.repName) { bTravelers[0].name = merged.repName; if (merged.repPhone) bTravelers[0].phone = merged.repPhone; }
-
         renderTravelersInputs(); renderBookingPills(); recalcBookingProfit();
-        st.textContent = `인식 완료! 총인원 ${targetHc}명 중 ${merged.travelers.length}명 추출되었습니다. 누락된 칸만 확인 후 저장하세요.`;
-      } catch (err) {
-        st.textContent = '인식 오류: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
+        st.textContent = `인식 완료! 1인 상품가 ${formatKrw(merged.unitPrice)} · 1인 커미션 ${formatKrw(merged.commVal)} · 여행자 ${merged.travelers.length}/${targetHc}명 추출됨.`;
+      } catch (err) { st.textContent = '인식 오류: ' + err.message; } finally { btn.disabled = false; }
     }
 
     function handleCustOcrPaste(e) { for (const it of (e.clipboardData?.items || [])) { if (it.type && it.type.startsWith('image/')) { const b = it.getAsFile(); if (!b) continue; const r = new FileReader(); r.onload = ev => runCustOcr(ev.target.result); r.readAsDataURL(b); e.preventDefault(); return; } } }
@@ -1063,20 +932,26 @@
       const q = (document.getElementById('booking-search-input')?.value || '').trim().toLowerCase();
       document.getElementById('clear-booking-search-btn')?.classList.toggle('hidden', !q);
       const mgrF = document.getElementById('booking-filter-manager')?.value || '', agF = document.getElementById('booking-filter-agency')?.value || '', alF = document.getElementById('booking-filter-airline')?.value || '', stF = document.getElementById('booking-filter-status')?.value || '';
+      const todayIso = getLocalTodayIso(), { start: mStart, end: mEnd } = getCurrentMonthBounds();
+      let monthBooked = 0, monthDepart = 0, unpaidImminent = 0, monthProfit = 0;
       const all = [];
       customers.forEach(c => {
-        if (mgrF && c.manager_name !== mgrF) return;
         (c.trips || []).forEach((t, idx) => {
+          const bDate = t.booking_date || (c.created_at || '').slice(0, 10), depDate = t.start_date || t.date || '';
+          if (bDate && bDate >= mStart && bDate <= mEnd) monthBooked++;
+          if (depDate && depDate >= mStart && depDate <= mEnd) { monthDepart++; monthProfit += computeTripFinancials(t).netProfit; }
+          if (depDate && !t.full_paid) { const dDay = diffDaysIso(todayIso, depDate); if (dDay >= 0 && dDay < 14) unpaidImminent++; }
+          if (mgrF && c.manager_name !== mgrF) return;
           if ((agF && t.agency !== agF) || (alF && t.airline !== alF) || (stF && !t[stF])) return;
           if (q && !((t.booking_code || '').toLowerCase().includes(q) || (t.product_code || '').toLowerCase().includes(q) || (t.airline || '').toLowerCase().includes(q) || (t.booker_name || '').toLowerCase().includes(q) || (t.region || '').toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))) return;
           all.push({ customer: c, trip: t, tripIdx: idx });
         });
       });
+      document.getElementById('bstat-month-booked').textContent = `${monthBooked.toLocaleString()}건`;
+      document.getElementById('bstat-month-depart').textContent = `${monthDepart.toLocaleString()}건`;
+      document.getElementById('bstat-unpaid-imminent').textContent = `${unpaidImminent.toLocaleString()}건`;
+      document.getElementById('bstat-month-profit').textContent = formatKrw(monthProfit);
       all.sort((a, b) => (b.trip.start_date || b.trip.date || '').localeCompare(a.trip.start_date || a.trip.date || ''));
-      let cCnt = 0, pCnt = 0, tProf = 0;
-      all.forEach(b => { if (b.trip.confirmed) cCnt++; if (b.trip.full_paid) pCnt++; tProf += computeTripFinancials(b.trip).netProfit; });
-      document.getElementById('bstat-total').textContent = `${all.length.toLocaleString()}건`; document.getElementById('bstat-confirmed').textContent = `${cCnt.toLocaleString()}건`;
-      document.getElementById('bstat-paid').textContent = `${pCnt.toLocaleString()}건`; document.getElementById('bstat-profit').textContent = formatKrw(tProf);
       const tbody = document.getElementById('bookings-table-body');
       if (!all.length) { tbody.innerHTML = '<tr><td colspan="9" class="py-12 text-center text-slate-400">조건에 맞는 예약건이 없습니다.</td></tr>'; return; }
       tbody.innerHTML = all.map(b => {
@@ -1114,11 +989,9 @@
     }
     function renderBookingCompanionsPreview() {
       const code = (document.getElementById('b-booking-code')?.value || '').trim(), curCid = document.getElementById('b-edit-customer-id')?.value || null;
-      const box = document.getElementById('b-companions-box'), el = document.getElementById('b-companions-text');
-      const comps = code ? findCompanionsByBookingCode(code, curCid) : [];
+      const box = document.getElementById('b-companions-box'), el = document.getElementById('b-companions-text'), comps = code ? findCompanionsByBookingCode(code, curCid) : [];
       if (!comps.length) { box.classList.add('hidden'); return; }
-      box.classList.remove('hidden');
-      el.innerHTML = comps.map(c => `<span class="inline-block px-2 py-0.5 rounded bg-white border border-indigo-200 font-bold text-indigo-900 mr-1">${escapeHtml(c.name)} (${escapeHtml(c.phone)})</span>`).join('');
+      box.classList.remove('hidden'); el.innerHTML = comps.map(c => `<span class="inline-block px-2 py-0.5 rounded bg-white border border-indigo-200 font-bold text-indigo-900 mr-1">${escapeHtml(c.name)} (${escapeHtml(c.phone)})</span>`).join('');
     }
     function recalcBookingProfit() {
       const fin = computeTripFinancials({ headcount: document.getElementById('b-headcount').value, unit_price: document.getElementById('b-unit-price').value, comm_value: document.getElementById('b-comm-value').value, disc_basis: document.getElementById('b-disc-basis').value, disc_value: document.getElementById('b-disc-value').value });
@@ -1168,7 +1041,7 @@
           document.getElementById('b-cash-receipt-phone').value = t.cash_receipt_phone || c.phone || '010-';
           document.getElementById('b-cash-receipt-phone-wrap').classList.toggle('hidden', !t.cash_receipt);
           document.getElementById('b-unit-price').value = t.unit_price || 0; document.getElementById('b-comm-value').value = t.comm_value || 0; document.getElementById('b-disc-basis').value = t.disc_basis || 'total'; document.getElementById('b-disc-value').value = t.disc_value || 0;
-          document.getElementById('b-referrer-input').value = c.referrer_name || ''; document.getElementById('b-hanatour').checked = !!c.hanatour_member; document.getElementById('b-memo').value = c.memo || '';
+          document.getElementById('b-referrer-input').value = c.referrer_name || ''; document.getElementById('b-memo').value = c.memo || '';
           const y6 = (c.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(c.birth_date)) ? (c.birth_date.slice(2, 4) + c.birth_date.slice(5, 7) + c.birth_date.slice(8, 10)) : '';
           bTravelers = [{ name: c.name || '', birth6: y6, phone: c.phone || '010-', isRep: true }];
           renderBookingPills(); updateBookingBrandOptions(t.brand || '');
@@ -1188,28 +1061,27 @@
         if (!tr.phone || tr.phone === '010-' || tr.phone.replace(/[^0-9]/g, '').length < 9) return alert(`${tr.name}님의 연락처를 정확히 입력해 주세요.`);
         if (tr.birth6 && tr.birth6.length > 0) { const p = parseBirth6(tr.birth6); if (!p || p.invalid) return alert(`${tr.name}님의 생년월일은 6자리 숫자로 입력해 주세요.`); }
       }
-      const rep = bTravelers.find(t => t.isRep) || bTravelers[0];
-      const cashReceiptChecked = document.getElementById('b-st-cash-receipt').checked;
-      const cashReceiptPhone = cashReceiptChecked ? document.getElementById('b-cash-receipt-phone').value.trim() : '';
+      const rep = bTravelers.find(t => t.isRep) || bTravelers[0], cashReceiptChecked = document.getElementById('b-st-cash-receipt').checked;
+      const existingTrip = (editCid && editIdx >= 0) ? customers.find(x => String(x.id) === String(editCid))?.trips?.[editIdx] : null;
       const baseTrip = normalizeTripItem({
         agency: bAgency, airline: bAirline, region: document.getElementById('b-region').value.trim(), brand: document.getElementById('b-brand').value,
-        start_date: bStartDate, end_date: bEndDate || bStartDate, start_time: document.getElementById('b-start-time').value, end_time: document.getElementById('b-end-time').value,
+        booking_date: existingTrip?.booking_date || getLocalTodayIso(), start_date: bStartDate, end_date: bEndDate || bStartDate,
+        start_time: document.getElementById('b-start-time').value, end_time: document.getElementById('b-end-time').value,
         booker_name: rep ? rep.name.trim() : '', booking_code: document.getElementById('b-booking-code').value.trim(), product_code: document.getElementById('b-product-code').value.trim(),
         headcount: Math.max(1, parseInt(document.getElementById('b-headcount').value || 1, 10) || 1),
         confirmed: document.getElementById('b-st-confirmed').checked, deposit_paid: document.getElementById('b-st-deposit').checked, full_paid: document.getElementById('b-st-paid').checked, review_done: document.getElementById('b-st-review').checked,
-        cash_receipt: cashReceiptChecked, cash_receipt_phone: cashReceiptPhone,
+        cash_receipt: cashReceiptChecked, cash_receipt_phone: cashReceiptChecked ? document.getElementById('b-cash-receipt-phone').value.trim() : '',
         unit_price: Math.max(0, Number(document.getElementById('b-unit-price').value || 0)), comm_value: Math.max(0, Number(document.getElementById('b-comm-value').value || 0)),
         disc_basis: document.getElementById('b-disc-basis').value, disc_value: Math.max(0, Number(document.getElementById('b-disc-value').value || 0))
       });
-      const refName = document.getElementById('b-referrer-input').value.trim(), memoVal = document.getElementById('b-memo').value.trim() || null;
-      const hanaChk = document.getElementById('b-hanatour').checked, stylesStr = [...bBrands].filter(Boolean).join(', ') || null;
+      const refName = document.getElementById('b-referrer-input').value.trim(), memoVal = document.getElementById('b-memo').value.trim() || null, stylesStr = [...bBrands].filter(Boolean).join(', ') || null;
 
       if (editCid && editIdx >= 0) {
         const c = customers.find(x => String(x.id) === String(editCid)); if (!c) return;
         const tr = bTravelers[0], pBirth = tr.birth6 ? parseBirth6(tr.birth6) : null, updatedTrips = [...(c.trips || [])];
         updatedTrips[editIdx] = baseTrip; updatedTrips.sort((a, b) => (b.start_date || b.date || '').localeCompare(a.start_date || a.date || ''));
         const lt = updatedTrips[0] || {};
-        const patch = { name: tr.name.trim(), phone: tr.phone.trim(), birth_date: pBirth ? pBirth.birth_date : c.birth_date, birth_year: pBirth ? pBirth.birth_year : c.birth_year, manager_name: bManager || null, contact_channel: bContact || null, referrer_name: bContact === '지인소개' ? (refName || null) : null, dept_vip: bVip || '', hanatour_member: hanaChk, preferred_styles: stylesStr, memo: memoVal, travel_history: updatedTrips, used_agencies: [...new Set(updatedTrips.map(t => t.agency).filter(Boolean))].join(', ') || null, destinations: updatedTrips.map(t => t.region).filter(Boolean).join(', ') || null, last_travel_date: lt.start_date || lt.date || null };
+        const patch = { name: tr.name.trim(), phone: tr.phone.trim(), birth_date: pBirth ? pBirth.birth_date : c.birth_date, birth_year: pBirth ? pBirth.birth_year : c.birth_year, manager_name: bManager || null, contact_channel: bContact || null, referrer_name: bContact === '지인소개' ? (refName || null) : null, dept_vip: bVip || '', preferred_styles: stylesStr, memo: memoVal, travel_history: updatedTrips, used_agencies: [...new Set(updatedTrips.map(t => t.agency).filter(Boolean))].join(', ') || null, destinations: updatedTrips.map(t => t.region).filter(Boolean).join(', ') || null, last_travel_date: lt.start_date || lt.date || null };
         const { error } = await db.from('customers').update(patch).eq('id', c.id); if (error) return alert('예약 수정 오류: ' + error.message);
       } else {
         for (const tr of bTravelers) {
@@ -1217,10 +1089,10 @@
           if (existing) {
             const updatedTrips = [baseTrip, ...(existing.trips || [])]; updatedTrips.sort((a, b) => (b.start_date || b.date || '').localeCompare(a.start_date || a.date || ''));
             const lt = updatedTrips[0] || {};
-            const patch = { name: tr.name.trim(), birth_date: pBirth ? pBirth.birth_date : existing.birth_date, birth_year: pBirth ? pBirth.birth_year : existing.birth_year, manager_name: bManager || existing.manager_name || null, contact_channel: bContact || existing.contact_channel || null, referrer_name: bContact === '지인소개' ? (refName || existing.referrer_name || null) : existing.referrer_name, dept_vip: bVip || existing.dept_vip || '', hanatour_member: hanaChk || existing.hanatour_member, preferred_styles: stylesStr || existing.preferred_styles || null, visit_count: (existing.visit_count || 1) + 1, memo: memoVal ? (existing.memo ? `${existing.memo}\n${memoVal}` : memoVal) : existing.memo, travel_history: updatedTrips, used_agencies: [...new Set(updatedTrips.map(t => t.agency).filter(Boolean))].join(', ') || null, destinations: updatedTrips.map(t => t.region).filter(Boolean).join(', ') || null, last_travel_date: lt.start_date || lt.date || null };
+            const patch = { name: tr.name.trim(), birth_date: pBirth ? pBirth.birth_date : existing.birth_date, birth_year: pBirth ? pBirth.birth_year : existing.birth_year, manager_name: bManager || existing.manager_name || null, contact_channel: bContact || existing.contact_channel || null, referrer_name: bContact === '지인소개' ? (refName || existing.referrer_name || null) : existing.referrer_name, dept_vip: bVip || existing.dept_vip || '', preferred_styles: stylesStr || existing.preferred_styles || null, visit_count: (existing.visit_count || 1) + 1, memo: memoVal ? (existing.memo ? `${existing.memo}\n${memoVal}` : memoVal) : existing.memo, travel_history: updatedTrips, used_agencies: [...new Set(updatedTrips.map(t => t.agency).filter(Boolean))].join(', ') || null, destinations: updatedTrips.map(t => t.region).filter(Boolean).join(', ') || null, last_travel_date: lt.start_date || lt.date || null };
             const { error } = await db.from('customers').update(patch).eq('id', existing.id); if (error) return alert(`기존 고객(${tr.name}) 업데이트 오류: ` + error.message);
           } else {
-            const payload = { name: tr.name.trim(), phone: tr.phone.trim(), birth_date: pBirth ? pBirth.birth_date : null, birth_year: pBirth ? pBirth.birth_year : null, manager_name: bManager || null, contact_channel: bContact || null, referrer_name: bContact === '지인소개' ? (refName || null) : null, dept_vip: bVip || '', hanatour_member: hanaChk, is_dotcom: false, sms_opt_out: false, used_agencies: baseTrip.agency || null, preferred_styles: stylesStr, visit_count: 1, sms_count: 0, travel_history: [baseTrip], destinations: baseTrip.region || null, last_travel_date: baseTrip.start_date || baseTrip.date || null, memo: memoVal };
+            const payload = { name: tr.name.trim(), phone: tr.phone.trim(), birth_date: pBirth ? pBirth.birth_date : null, birth_year: pBirth ? pBirth.birth_year : null, manager_name: bManager || null, contact_channel: bContact || null, referrer_name: bContact === '지인소개' ? (refName || null) : null, dept_vip: bVip || '', hanatour_member: false, is_dotcom: false, sms_opt_out: false, used_agencies: baseTrip.agency || null, preferred_styles: stylesStr, visit_count: 1, sms_count: 0, travel_history: [baseTrip], destinations: baseTrip.region || null, last_travel_date: baseTrip.start_date || baseTrip.date || null, memo: memoVal };
             const { error } = await db.from('customers').insert([payload]); if (error) return alert(`신규 고객(${tr.name}) 등록 오류: ` + error.message);
           }
         }
@@ -1277,9 +1149,7 @@
     }
     function updateStats() {
       document.getElementById('stat-total').textContent = customers.length.toLocaleString() + '명';
-      document.getElementById('stat-vip').textContent = customers.filter(c => VIP_OPTIONS.includes(c.dept_vip)).length.toLocaleString() + '명';
       document.getElementById('stat-repeat').textContent = customers.filter(c => c.visit_count >= 2).length.toLocaleString() + '명';
-      document.getElementById('stat-dotcom').textContent = customers.filter(c => c.is_dotcom).length.toLocaleString() + '명';
     }
     function makeCheckboxItemHtml(val, label, checked, gk) { return `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] cursor-pointer select-none transition ${checked ? 'bg-blue-50 border-blue-500 text-blue-800 font-bold' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleFilterCheck('${gk}', '${escapeHtml(String(val))}')" class="w-3 h-3 rounded text-blue-600 cursor-pointer" /><span>${escapeHtml(label)}</span></label>`; }
     function renderDetailedFilters() {
@@ -1447,6 +1317,7 @@
       document.getElementById('customer-form').reset(); document.getElementById('f-id').value = id || '';
       document.getElementById('edit-modal-title').textContent = id ? '회원정보 수정' : '신규 고객 등록';
       document.getElementById('btn-cust-delete').classList.toggle('hidden', !id);
+      document.getElementById('f-hanatour-wrap').classList.toggle('hidden', !id);
       document.getElementById('referrer-suggestions').classList.add('hidden'); document.getElementById('cust-ocr-status').classList.add('hidden');
       document.getElementById('f-phone').value = '010-'; document.getElementById('f-birth-6').value = '';
       formManager = ''; formContact = ''; formReferrerId = null; formVip = ''; formBrands = new Set();
@@ -1474,7 +1345,7 @@
       if (birth6Raw.length > 0) { parsedBirth = parseBirth6(birth6Raw); if (!parsedBirth || parsedBirth.invalid) return alert('생년월일은 6자리 숫자로 입력해 주세요.'); }
       const refName = document.getElementById('f-referrer-input').value.trim(); let linkedRefId = formReferrerId;
       if (formContact === '지인소개' && refName && !linkedRefId) { const m = customers.find(x => String(x.id) !== String(id) && (x.name || '').trim() === refName); if (m) linkedRefId = m.id; }
-      const payload = { name: document.getElementById('f-name').value.trim(), birth_date: parsedBirth ? parsedBirth.birth_date : null, birth_year: parsedBirth ? parsedBirth.birth_year : null, phone: phoneVal, manager_name: formManager || null, contact_channel: formContact || null, referrer_name: formContact === '지인소개' ? (refName || null) : null, referrer_id: formContact === '지인소개' ? (linkedRefId || null) : null, dept_vip: formVip || '', hanatour_member: document.getElementById('f-hanatour').checked, is_dotcom: document.getElementById('f-dotcom').checked, sms_opt_out: document.getElementById('f-sms-optout').checked, preferred_styles: [...formBrands].filter(Boolean).join(', ') || null, visit_count: parseInt(document.getElementById('f-visit-count').value, 10) || 1, sms_count: parseInt(document.getElementById('f-sms-count').value, 10) || 0, memo: document.getElementById('f-memo').value.trim() || null };
+      const payload = { name: document.getElementById('f-name').value.trim(), birth_date: parsedBirth ? parsedBirth.birth_date : null, birth_year: parsedBirth ? parsedBirth.birth_year : null, phone: phoneVal, manager_name: formManager || null, contact_channel: formContact || null, referrer_name: formContact === '지인소개' ? (refName || null) : null, referrer_id: formContact === '지인소개' ? (linkedRefId || null) : null, dept_vip: formVip || '', hanatour_member: id ? document.getElementById('f-hanatour').checked : false, is_dotcom: document.getElementById('f-dotcom').checked, sms_opt_out: document.getElementById('f-sms-optout').checked, preferred_styles: [...formBrands].filter(Boolean).join(', ') || null, visit_count: parseInt(document.getElementById('f-visit-count').value, 10) || 1, sms_count: parseInt(document.getElementById('f-sms-count').value, 10) || 0, memo: document.getElementById('f-memo').value.trim() || null };
       const res = id ? await db.from('customers').update(payload).eq('id', id) : await db.from('customers').insert([{ ...payload, travel_history: [] }]);
       if (res.error) return alert('저장 오류: ' + res.error.message);
       closeEditModal(); await loadCustomers();
@@ -1514,7 +1385,7 @@
         const name = g('성함', '이름', 'name'), phone = normalizePhoneForImport(g('연락처', '전화번호', '휴대폰', 'phone')); if (!name || !phone) continue;
         const bRaw = g('생년월일', 'birth_date'); let bDate = null; if (/^\d{4}-\d{2}-\d{2}$/.test(bRaw)) bDate = bRaw; else if (/^\d{6}$/.test(bRaw.replace(/[^0-9]/g, ''))) { const p = parseBirth6(bRaw.replace(/[^0-9]/g, '')); if (p && !p.invalid) bDate = p.birth_date; }
         const region = g('여행지역', '이전여행지역', 'destinations'), startDate = normalizeDateStr(g('출발일', 'start_date', 'last_travel_date')), endDate = normalizeDateStr(g('도착일', 'end_date')), brand = g('브랜드', 'brand'), agency = g('여행사', 'used_agencies'), airline = g('항공사', 'airline'), booking_code = g('예약코드', 'booking_code'), product_code = g('상품코드', 'product_code');
-        const trips = (region || startDate || endDate || agency || booking_code) ? [normalizeTripItem({ region, start_date: startDate, start_time: g('출발시간', 'start_time'), end_date: endDate, end_time: g('도착시간', 'end_time'), airline, brand, agency, booker_name: g('대표예약자', 'booker_name'), booking_code, product_code, headcount: parseInt(g('총인원수', 'headcount'), 10) || 1, unit_price: Number(g('1인상품가', 'unit_price')) || 0, comm_value: Number(g('1인커미션', '커미션(원)', '커미션', 'comm_value')) || 0, disc_basis: g('할인구분', 'disc_basis').includes('1인') ? 'per_person' : 'total', disc_value: Number(g('할인금액', 'disc_value')) || 0, cash_receipt: isYes(g('현금영수증', 'cash_receipt')), cash_receipt_phone: normalizePhoneForImport(g('현금영수증번호', 'cash_receipt_phone')) })] : [];
+        const trips = (region || startDate || endDate || agency || booking_code) ? [normalizeTripItem({ region, booking_date: getLocalTodayIso(), start_date: startDate, start_time: g('출발시간', 'start_time'), end_date: endDate, end_time: g('도착시간', 'end_time'), airline, brand, agency, booker_name: g('대표예약자', 'booker_name'), booking_code, product_code, headcount: parseInt(g('총인원수', 'headcount'), 10) || 1, unit_price: Number(g('1인상품가', 'unit_price')) || 0, comm_value: Number(g('1인커미션', '커미션(원)', '커미션', 'comm_value')) || 0, disc_basis: g('할인구분', 'disc_basis').includes('1인') ? 'per_person' : 'total', disc_value: Number(g('할인금액', 'disc_value')) || 0, cash_receipt: isYes(g('현금영수증', 'cash_receipt')), cash_receipt_phone: normalizePhoneForImport(g('현금영수증번호', 'cash_receipt_phone')) })] : [];
         const contactCh = g('방문경로', 'contact_channel') || null, refName = contactCh === '지인소개' ? (g('소개하신분', 'referrer_name') || null) : null, dotRaw = g('유형', '닷컴손님', 'is_dotcom');
         const rowObj = { name, birth_date: bDate, birth_year: bDate ? parseInt(bDate.slice(0, 4), 10) : null, phone, manager_name: g('담당자', 'manager_name') || null, contact_channel: contactCh, referrer_name: refName, referrer_id: refName ? (nameToIdMap.get(refName.trim()) || null) : null, dept_vip: VIP_OPTIONS.includes(g('백화점VIP', 'dept_vip')) ? g('백화점VIP', 'dept_vip') : '', hanatour_member: isYes(g('하나투어회원가입', 'hanatour_member')), is_dotcom: ['닷컴손님', '닷컴', 'Y', 'y', '예', 'O', 'o', 'TRUE', 'true', '1'].includes(dotRaw) || name.includes('@'), sms_opt_out: isYes(g('문자', '문자거부', '거부유무', 'sms_opt_out')), used_agencies: agency || null, preferred_styles: g('선호하는여행브랜드', 'preferred_styles') || null, visit_count: parseInt(g('대리점이용횟수', 'visit_count'), 10) || 1, sms_count: parseInt(g('문자발송횟수', '문자발송예약횟수', 'sms_count'), 10) || 0, travel_history: trips, destinations: region || null, last_travel_date: startDate || null, memo: g('메모', 'memo') || null };
         const normP = phone.replace(/[^0-9]/g, '');
